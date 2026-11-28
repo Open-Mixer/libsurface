@@ -14,7 +14,7 @@
 
 #include <surface/surface_diginet.h>
 
-#include <diginet/diginet_codec.h>
+#include <diginet/codec.h>
 
 struct desk {
 	struct surface_diginet *d;

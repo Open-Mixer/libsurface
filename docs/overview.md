@@ -84,5 +84,5 @@ Up the seam go events with the strip's target; down go fader targets, LED states
 
 ## Building
 
-`make`, `make test`, `make install`. A C11 compiler, `make` and libm for the core; the DigiNet module is built when libdiginet with the desk mux is found (pkg-config, or `make DIGINET_SRC=../libdiginet`). See [BUILDING.md](../BUILDING.md).
+`make`, `make test`, `make install`. A C11 compiler, `make` and libm for the core; the DigiNet module is built when diginet with the desk mux is found (pkg-config, or `make DIGINET_SRC=../libdiginet`). See [BUILDING.md](../BUILDING.md).
 

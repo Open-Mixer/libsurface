@@ -4,12 +4,12 @@
 #
 # The DigiNet module installed: `make install` into a scratch prefix, then build and run a
 # consumer of libsurface-diginet against it through pkg-config alone: the header, the archives,
-# the .pc file and its Requires (libsurface, libdiginet-transport) all have to resolve.
+# the .pc file and its Requires (libsurface, diginet-transport) all have to resolve.
 #
 #   tests/diginet/test_install.sh [libdiginet tree]
 #
 # With the libdiginet tree the build used, it is installed into the same prefix first; without
-# it, libdiginet is the one pkg-config already finds.
+# it, diginet is the one pkg-config already finds.
 set -u
 command -v pkg-config >/dev/null 2>&1 || { echo "no pkg-config: nothing tested"; exit 77; }
 top=$(cd "$(dirname "$0")/../.." && pwd)

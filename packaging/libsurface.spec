@@ -30,11 +30,11 @@ BuildRequires:  make
 BuildRequires:  git-core
 BuildRequires:  pkgconf-pkg-config
 %if %{with diginet}
-# the desk mux (diginet/transport/diginet_mux.h) is in libdiginet from 0.1.4
-BuildRequires:  pkgconfig(libdiginet-transport) >= 0.1.10
+# the desk mux (diginet/transport/mux.h) is in libdiginet from 0.1.4
+BuildRequires:  pkgconfig(diginet-transport) >= 0.1.10
 # the module's tests run on libdiginet's desk emulator and child harness (emu_child.h), installed
 # as test support from 0.1.8
-BuildRequires:  pkgconfig(libdiginet-emu) >= 0.1.10
+BuildRequires:  pkgconfig(diginet-emu) >= 0.1.10
 %endif
 %if %{with mackie}
 BuildRequires:  pkgconfig(libmackie) >= 0.1.0

@@ -34,7 +34,7 @@
 #include <stdint.h>
 
 #include <surface/surface.h>
-#include <diginet/transport/diginet_mux.h>
+#include <diginet/transport/mux.h>
 
 #ifdef __cplusplus
 extern "C" {

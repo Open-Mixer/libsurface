@@ -30,7 +30,7 @@
 
 #include <diginet/testsupport/desk_emu.h>
 
-#include <diginet/diginet_codec.h>
+#include <diginet/codec.h>
 #include <surface/surface_diginet.h>
 
 static int fails;

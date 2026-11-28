@@ -31,7 +31,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#include <diginet/transport/diginet_io.h>
+#include <diginet/transport/io.h>
 #include <surface/surface_diginet.h>
 
 #ifndef SURFACE_C24_HELPER

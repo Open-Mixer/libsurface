@@ -50,7 +50,7 @@ libsurface.a: $(OBJS)
 	$(AR) rcs $@ $(OBJS)
 
 # ---- the DigiNet module (libsurface-diginet) ------------------------------------------------
-# Built when libdiginet with the desk mux (diginet/transport/diginet_mux.h, libdiginet 0.1.4 and
+# Built when libdiginet with the desk mux (diginet/transport/mux.h, libdiginet 0.1.4 and
 # later) is found: through pkg-config when it is installed, or from a built source tree with
 #   make DIGINET_SRC=../libdiginet
 # which is linked from its archives (for working on the two together, never for a package).
@@ -63,20 +63,20 @@ EMU_LIBS       := $(DIGINET_SRC)/libdiginet-emu.a
 EMU_INC        := $(DIGINET_SRC)/include
 DIGINET_HELPER ?= $(abspath $(DIGINET_SRC))/tools/diginet-packet-helper
 else
-DIGINET_CFLAGS := $(shell pkg-config --cflags libdiginet-transport 2>/dev/null)
-DIGINET_LIBS   := $(shell pkg-config --libs libdiginet-transport 2>/dev/null)
-EMU_LIBS       := $(shell pkg-config --libs libdiginet-emu 2>/dev/null)
-EMU_INC        := $(shell pkg-config --variable=includedir libdiginet-emu 2>/dev/null)
+DIGINET_CFLAGS := $(shell pkg-config --cflags diginet-transport 2>/dev/null)
+DIGINET_LIBS   := $(shell pkg-config --libs diginet-transport 2>/dev/null)
+EMU_LIBS       := $(shell pkg-config --libs diginet-emu 2>/dev/null)
+EMU_INC        := $(shell pkg-config --variable=includedir diginet-emu 2>/dev/null)
 DIGINET_HELPER ?= $(shell command -v diginet-packet-helper 2>/dev/null)
 endif
 # DIGINET=auto (the default) builds the module when libdiginet is found; DIGINET=yes stops the
 # build when it is not (the packages); DIGINET=no never builds it.
 DIGINET ?= auto
 ifneq ($(DIGINET),no)
-HAVE_DIGINET := $(shell printf '\043include <diginet/transport/diginet_mux.h>\n' | \
+HAVE_DIGINET := $(shell printf '\043include <diginet/transport/mux.h>\n' | \
 	$(CC) $(DIGINET_CFLAGS) -E -x c - >/dev/null 2>&1 && echo yes)
 endif
-DIGINET_NONE := libdiginet with the desk mux (diginet/transport/diginet_mux.h) was not found: \
+DIGINET_NONE := libdiginet with the desk mux (diginet/transport/mux.h) was not found: \
 	install libdiginet 0.1.10 or later, or set DIGINET_SRC to a built libdiginet tree
 ifeq ($(DIGINET),no)
 DIGINET_NONE := DIGINET=no

@@ -56,13 +56,13 @@ per clone with `git config core.hooksPath .githooks`.
 ## The DigiNet module
 
 `libsurface-diginet` and `tools/surface-c24` need libdiginet with the desk mux
-(`diginet/transport/diginet_mux.h`, libdiginet 0.1.10 and later). `DIGINET` says what to do:
+(`diginet/transport/mux.h`, libdiginet 0.1.10 and later). `DIGINET` says what to do:
 
 ```
 make                                   # DIGINET=auto: the module when libdiginet is found, else a SKIP line
 make DIGINET=yes                       # the module, or a failed build (the packages)
 make DIGINET=no                        # the core alone
-make DIGINET_SRC=../libdiginet         # libdiginet from a built source tree instead of pkg-config
+make DIGINET_SRC=../libdiginet         # diginet from a built source tree instead of pkg-config
 make DIGINET_SRC=../libdiginet test    # + the module's tests
 ```
 
