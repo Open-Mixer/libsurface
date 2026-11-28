@@ -26,7 +26,7 @@ DESTDIR ?=
 # The version is the VERSION file; the soname's major is in surface.h. The header's version
 # string and the packaging copies are held to them by tests/conformance-packaging.sh.
 VERSION := $(shell cat VERSION)
-ABI     := $(shell sed -n 's/^\#define SURFACE_ABI  *\([0-9]*\)$$/\1/p' include/surface/surface.h)
+ABI     := $(shell sed -n 's/^\#define SURFACE_ABI  *\([0-9]*\)$$/\1/p' include/surface/device.h)
 
 OBJS := src/surface.o src/motor.o src/bank.o src/meter.o
 
@@ -88,7 +88,7 @@ endif
 endif
 
 DOBJS := src/diginet/surface_diginet.o src/diginet/c24_keys.o
-DABI  := $(shell sed -n 's/^\#define SURFACE_DIGINET_ABI  *\([0-9]*\)$$/\1/p' include/surface/surface_diginet.h)
+DABI  := $(shell sed -n 's/^\#define SURFACE_DIGINET_ABI  *\([0-9]*\)$$/\1/p' include/surface/diginet.h)
 
 src/diginet/%.o: src/diginet/%.c
 	$(CC) $(CFLAGS) $(WARN) -MMD -MP $(INC) $(DIGINET_CFLAGS) -c $< -o $@
@@ -149,22 +149,22 @@ test-diginet:
 endif
 
 # ---- the Mackie module (libsurface-mackie): MCU surfaces such as the X-Touch, over libmackie ----
-# Built when libmackie is found: through pkg-config, or from a built tree with MACKIE_SRC=../libmackie.
+# Built when mackie is found: through pkg-config, or from a built tree with MACKIE_SRC=../libmackie.
 # MACKIE=auto (the default) builds it when found, MACKIE=yes stops the build when not, MACKIE=no never.
 MACKIE_SRC ?=
 ifneq ($(MACKIE_SRC),)
 MACKIE_CFLAGS := -I$(MACKIE_SRC)/include
 MACKIE_LIBS   := $(MACKIE_SRC)/libmackie.a
 else
-MACKIE_CFLAGS := $(shell pkg-config --cflags libmackie 2>/dev/null)
-MACKIE_LIBS   := $(shell pkg-config --libs libmackie 2>/dev/null)
+MACKIE_CFLAGS := $(shell pkg-config --cflags mackie 2>/dev/null)
+MACKIE_LIBS   := $(shell pkg-config --libs mackie 2>/dev/null)
 endif
 MACKIE ?= auto
 ifneq ($(MACKIE),no)
-HAVE_MACKIE := $(shell printf '\043include <mackie/mackie_codec.h>\n' | \
+HAVE_MACKIE := $(shell printf '\043include <mackie/codec.h>\n' | \
 	$(CC) $(MACKIE_CFLAGS) -E -x c - >/dev/null 2>&1 && echo yes)
 endif
-MACKIE_NONE := libmackie (mackie/mackie_codec.h) was not found: install libmackie 0.1.0 or later, or set \
+MACKIE_NONE := libmackie (mackie/codec.h) was not found: install libmackie 0.1.0 or later, or set \
 	MACKIE_SRC to a built libmackie tree
 ifeq ($(MACKIE),no)
 MACKIE_NONE := MACKIE=no
@@ -176,7 +176,7 @@ endif
 endif
 
 MOBJS := src/mackie/surface_mackie.o
-MABI  := $(shell sed -n 's/^\#define SURFACE_MACKIE_ABI  *\([0-9]*\)$$/\1/p' include/surface/surface_mackie.h)
+MABI  := $(shell sed -n 's/^\#define SURFACE_MACKIE_ABI  *\([0-9]*\)$$/\1/p' include/surface/mackie.h)
 
 src/mackie/%.o: src/mackie/%.c
 	$(CC) $(CFLAGS) $(WARN) -MMD -MP $(INC) $(MACKIE_CFLAGS) -c $< -o $@
@@ -208,7 +208,7 @@ test-mackie:
 endif
 
 # the Control|24 key table is data alone: its test needs no libdiginet
-$(KEYS_TEST): tests/test_c24_keys.c src/diginet/c24_keys.c include/surface/surface_diginet_keys.h
+$(KEYS_TEST): tests/test_c24_keys.c src/diginet/c24_keys.c include/surface/diginet_keys.h
 	$(CC) $(CFLAGS) $(WARN) $(INC) tests/test_c24_keys.c src/diginet/c24_keys.c -o $@
 
 $(TESTS): tests/%: tests/%.c tests/harness.h libsurface.a
@@ -295,15 +295,15 @@ PCSED = sed -e 's|@PREFIX@|$(PREFIX)|' -e 's|@LIBDIR@|$(LIBDIR)|' -e 's|@INCDIR@
 # What both installs carry: the headers and the pkg-config files, the module's when it is built.
 install-common:
 	install -d $(DESTDIR)$(INCDIR)/surface $(DESTDIR)$(PCDIR)
-	install -m 644 include/surface/surface.h $(DESTDIR)$(INCDIR)/surface/
-	$(PCSED) packaging/libsurface.pc.in > $(DESTDIR)$(PCDIR)/libsurface.pc
+	install -m 644 include/surface/device.h $(DESTDIR)$(INCDIR)/surface/
+	$(PCSED) packaging/surface.pc.in > $(DESTDIR)$(PCDIR)/surface.pc
 ifeq ($(HAVE_DIGINET),yes)
-	install -m 644 include/surface/surface_diginet.h include/surface/surface_diginet_keys.h $(DESTDIR)$(INCDIR)/surface/
-	$(PCSED) packaging/libsurface-diginet.pc.in > $(DESTDIR)$(PCDIR)/libsurface-diginet.pc
+	install -m 644 include/surface/diginet.h include/surface/diginet_keys.h $(DESTDIR)$(INCDIR)/surface/
+	$(PCSED) packaging/surface-diginet.pc.in > $(DESTDIR)$(PCDIR)/surface-diginet.pc
 endif
 ifeq ($(HAVE_MACKIE),yes)
-	install -m 644 include/surface/surface_mackie.h $(DESTDIR)$(INCDIR)/surface/
-	$(PCSED) packaging/libsurface-mackie.pc.in > $(DESTDIR)$(PCDIR)/libsurface-mackie.pc
+	install -m 644 include/surface/mackie.h $(DESTDIR)$(INCDIR)/surface/
+	$(PCSED) packaging/surface-mackie.pc.in > $(DESTDIR)$(PCDIR)/surface-mackie.pc
 endif
 
 install: libsurface.a diginet mackie install-common

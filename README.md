@@ -25,7 +25,7 @@ Install only the modules for the surfaces you drive.
 ## Start
 
 ```c
-#include <surface/surface.h>
+#include <surface/device.h>
 
 struct surface *s;
 surface_create(&s, &config);                    /* the backend ops, the event callback, the geometry */
@@ -34,7 +34,7 @@ surface_tick(s, surface_deadline(s, now_us));   /* the timers, on the caller's c
 ```
 
 ```
-cc app.c $(pkg-config --cflags --libs libsurface-mackie)
+cc app.c $(pkg-config --cflags --libs surface-mackie)
 ```
 
 `surface-c24` drives the first Control|24 that announces (`man surface-c24`).

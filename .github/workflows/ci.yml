@@ -73,7 +73,7 @@ jobs:
         run: |
           make install PREFIX=/usr DESTDIR="$PWD/stage"
           cat > consumer.c <<'C'
-          #include <surface/surface.h>
+          #include <surface/device.h>
           int main(void)
           {
                   struct surface_geometry g;
@@ -81,7 +81,7 @@ jobs:
           }
           C
           PKG_CONFIG_SYSROOT_DIR="$PWD/stage" PKG_CONFIG_LIBDIR="$PWD/stage/usr/lib/pkgconfig" \
-            sh -c 'cc consumer.c $(pkg-config --static --cflags --libs libsurface) -o consumer'
+            sh -c 'cc consumer.c $(pkg-config --static --cflags --libs surface) -o consumer'
           ./consumer
 
   # The DigiNet module (libsurface-diginet, surface-c24) against libdiginet's main: the desk mux is

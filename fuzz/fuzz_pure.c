@@ -25,7 +25,7 @@
  *     it, refuses a NULL geometry and an unknown model.
  *   - strerror: the text of each code, and "unknown error" for any other.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 

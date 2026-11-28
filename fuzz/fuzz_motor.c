@@ -35,7 +35,7 @@
  *     hand, no pending release, no flush that a served value, a paint or a report could have
  *     armed); a tick before it does nothing; a tick at it leaves nothing due.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 

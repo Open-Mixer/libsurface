@@ -2,7 +2,7 @@ prefix=@PREFIX@
 libdir=@LIBDIR@
 includedir=@INCDIR@
 
-Name: libsurface
+Name: surface
 Description: Device behaviour of motorised control surfaces: motor faders, touch, banks, replay, meters
 Version: @VERSION@
 Libs: -L${libdir} -lsurface

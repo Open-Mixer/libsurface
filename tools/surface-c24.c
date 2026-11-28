@@ -32,7 +32,7 @@
 #include <unistd.h>
 
 #include <diginet/transport/io.h>
-#include <surface/surface_diginet.h>
+#include <surface/diginet.h>
 
 #ifndef SURFACE_C24_HELPER
 #define SURFACE_C24_HELPER NULL   /* diginet-packet-helper, looked up in PATH */

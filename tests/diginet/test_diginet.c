@@ -31,7 +31,7 @@
 #include <diginet/testsupport/desk_emu.h>
 
 #include <diginet/codec.h>
-#include <surface/surface_diginet.h>
+#include <surface/diginet.h>
 
 static int fails;
 #define CHK(cond) do { \

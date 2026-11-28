@@ -23,7 +23,7 @@
  *     table as measured, and light but SURFACE_DIGINET_BTN_AUTO, whose mode shows on the
  *     automation LEDs.
  */
-#include <surface/surface_diginet_keys.h>
+#include <surface/diginet_keys.h>
 
 #include "fuzz.h"
 

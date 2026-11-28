@@ -6,7 +6,7 @@
 #ifndef SURFACE_IMPL_H
 #define SURFACE_IMPL_H
 
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #define MS_US 1000ull
 

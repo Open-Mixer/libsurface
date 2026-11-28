@@ -33,7 +33,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <surface/surface.h>
+#include <surface/device.h>
 #include <diginet/transport/mux.h>
 
 #ifdef __cplusplus

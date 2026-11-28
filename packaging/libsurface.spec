@@ -10,13 +10,13 @@
 Name:           libsurface
 Version:        0.2.4
 # The soname's major. rpm derives this package's provides and every consumer's requires from it.
-# It copies SURFACE_ABI of include/surface/surface.h, and tests/conformance-packaging.sh (in make
+# It copies SURFACE_ABI of include/surface/device.h, and tests/conformance-packaging.sh (in make
 # test) refuses a copy that disagrees.
 %global abi 0
-# The DigiNet module's soname major: SURFACE_DIGINET_ABI of include/surface/surface_diginet.h, held
+# The DigiNet module's soname major: SURFACE_DIGINET_ABI of include/surface/diginet.h, held
 # to this copy by the same check.
 %global dabi 0
-# The Mackie module's: SURFACE_MACKIE_ABI of include/surface/surface_mackie.h, the same way.
+# The Mackie module's: SURFACE_MACKIE_ABI of include/surface/mackie.h, the same way.
 %global mabi 0
 Release:        1%{?dist}
 Summary:        Motor faders, touch and banks for any motorised control surface
@@ -37,7 +37,7 @@ BuildRequires:  pkgconfig(diginet-transport) >= 0.1.10
 BuildRequires:  pkgconfig(diginet-emu) >= 0.1.10
 %endif
 %if %{with mackie}
-BuildRequires:  pkgconfig(libmackie) >= 0.1.0
+BuildRequires:  pkgconfig(mackie) >= 0.1.0
 %endif
 
 %description
@@ -53,7 +53,7 @@ Summary:        Development files for libsurface
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
-The header and the pkg-config file (libsurface) for building a control-surface host or backend
+The header and the pkg-config file (surface) for building a control-surface host or backend
 on libsurface.
 Its documentation is on openmixer.org.
 
@@ -78,7 +78,7 @@ Requires:       libsurface-diginet%{?_isa} = %{version}-%{release}
 Requires:       %{name}-devel%{?_isa} = %{version}-%{release}
 
 %description -n libsurface-diginet-devel
-The header and the pkg-config file (libsurface-diginet) for building a host that drives a
+The header and the pkg-config file (surface-diginet) for building a host that drives a
 Control|24 through libsurface.
 Its documentation is on openmixer.org.
 
@@ -113,10 +113,10 @@ Its documentation is on openmixer.org.
 Summary:        Development files for libsurface-mackie
 Requires:       libsurface-mackie%{?_isa} = %{version}-%{release}
 Requires:       %{name}-devel%{?_isa} = %{version}-%{release}
-Requires:       pkgconfig(libmackie) >= 0.1.0
+Requires:       pkgconfig(mackie) >= 0.1.0
 
 %description -n libsurface-mackie-devel
-The header and the pkg-config file (libsurface-mackie) for building a host that drives an MCU
+The header and the pkg-config file (surface-mackie) for building a host that drives an MCU
 surface through libsurface.
 %endif
 Its documentation is on openmixer.org.
@@ -145,9 +145,9 @@ make CFLAGS="%{optflags}" %{mkflags} test
 %license LICENSE
 %doc README.md
 %dir %{_includedir}/surface
-%{_includedir}/surface/surface.h
+%{_includedir}/surface/device.h
 %{_libdir}/libsurface.so
-%{_libdir}/pkgconfig/libsurface.pc
+%{_libdir}/pkgconfig/surface.pc
 
 %if %{with diginet}
 %files -n libsurface-diginet
@@ -159,10 +159,10 @@ make CFLAGS="%{optflags}" %{mkflags} test
 %files -n libsurface-diginet-devel
 %license LICENSE
 %doc README.md
-%{_includedir}/surface/surface_diginet.h
-%{_includedir}/surface/surface_diginet_keys.h
+%{_includedir}/surface/diginet.h
+%{_includedir}/surface/diginet_keys.h
 %{_libdir}/libsurface-diginet.so
-%{_libdir}/pkgconfig/libsurface-diginet.pc
+%{_libdir}/pkgconfig/surface-diginet.pc
 
 %files -n surface-c24
 %license LICENSE
@@ -181,9 +181,9 @@ make CFLAGS="%{optflags}" %{mkflags} test
 %files -n libsurface-mackie-devel
 %license LICENSE
 %doc README.md
-%{_includedir}/surface/surface_mackie.h
+%{_includedir}/surface/mackie.h
 %{_libdir}/libsurface-mackie.so
-%{_libdir}/pkgconfig/libsurface-mackie.pc
+%{_libdir}/pkgconfig/surface-mackie.pc
 %endif
 
 %changelog

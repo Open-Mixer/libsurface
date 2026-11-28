@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* The table of include/surface/surface_diginet_keys.h. Codes, names and LED flags from ReaControl24's
+/* The table of include/surface/diginet_keys.h. Codes, names and LED flags from ReaControl24's
  * control24map.py (github.com/phunkyg/ReaControl24, branch Release, commit 2a963e9, GPL-3.0) unless measured. */
-#include "surface/surface_diginet_keys.h"
+#include "surface/diginet_keys.h"
 
 const struct surface_c24_key surface_c24_keys[] = {
 	{ 0x00, 0x18, 1, 0, "F1", "Utility" },

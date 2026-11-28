@@ -26,7 +26,7 @@ fi
 tmp=$(mktemp -d)
 cat > "$tmp/consumer.c" <<'C'
 #include <stdio.h>
-#include <surface/surface.h>
+#include <surface/device.h>
 int main(void)
 {
 	struct surface_geometry g;
@@ -38,9 +38,9 @@ int main(void)
 	return g.strips == 8 && step == 6 ? 0 : 1;
 }
 C
-cc "$tmp/consumer.c" $(pkg-config --cflags --libs libsurface) -o "$tmp/consumer"
+cc "$tmp/consumer.c" $(pkg-config --cflags --libs surface) -o "$tmp/consumer"
 "$tmp/consumer"
 # linked against the shared object, not a copy
 ldd "$tmp/consumer" | grep -q 'libsurface\.so\.0 => /' || { echo "FAIL: not linked to libsurface.so.0"; exit 1; }
-pkg-config --modversion libsurface
+pkg-config --modversion surface
 echo "package-check: ok"

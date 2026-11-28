@@ -3,8 +3,8 @@
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
 # The DigiNet module installed: `make install` into a scratch prefix, then build and run a
-# consumer of libsurface-diginet against it through pkg-config alone: the header, the archives,
-# the .pc file and its Requires (libsurface, diginet-transport) all have to resolve.
+# consumer of surface-diginet against it through pkg-config alone: the header, the archives,
+# the .pc file and its Requires (surface, diginet-transport) all have to resolve.
 #
 #   tests/diginet/test_install.sh [libdiginet tree]
 #
@@ -26,7 +26,7 @@ make -s -C "$top" install PREFIX="$p" DIGINET_SRC="$dsrc" >/dev/null ||
 cat > "$tmp/consumer.c" <<'C'
 #include <errno.h>
 #include <string.h>
-#include <surface/surface_diginet.h>
+#include <surface/diginet.h>
 static int tx(void *c, int i, const uint8_t *f, size_t n) { (void)c; (void)i; (void)f; (void)n; return 0; }
 static int mac(void *c, int i, uint8_t m[6]) { (void)c; (void)i; memset(m, 2, 6); return 0; }
 static void desk(void *c, const struct surface_desk_info *d, int present) { (void)c; (void)d; (void)present; }
@@ -45,10 +45,10 @@ int main(void)
 C
 sed -i "s/@VERSION@/$(cat "$top/VERSION")/" "$tmp/consumer.c"
 PKG_CONFIG_PATH="$p/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" \
-	sh -c "${CC:-cc} '$tmp/consumer.c' \$(pkg-config --static --cflags --libs libsurface-diginet) -o '$tmp/consumer'" ||
+	sh -c "${CC:-cc} '$tmp/consumer.c' \$(pkg-config --static --cflags --libs surface-diginet) -o '$tmp/consumer'" ||
 	{ echo "FAIL: a consumer does not build against the installed tree"; exit 1; }
 LD_LIBRARY_PATH="$p/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$tmp/consumer" ||
 	{ echo "FAIL: the consumer gave the wrong answer"; exit 1; }
-grep -qx "includedir=$p/include" "$p/lib/pkgconfig/libsurface-diginet.pc" ||
-	{ echo "FAIL: libsurface-diginet.pc names another prefix"; exit 1; }
+grep -qx "includedir=$p/include" "$p/lib/pkgconfig/surface-diginet.pc" ||
+	{ echo "FAIL: surface-diginet.pc names another prefix"; exit 1; }
 echo "test_install: ok"

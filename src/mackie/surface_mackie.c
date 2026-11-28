@@ -2,14 +2,14 @@
  * Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
  *
  * surface_mackie: a Mackie Control surface (the X-Touch) under libsurface's core, libmackie as its
- * codec, the MIDI transport the host's (include/surface/surface_mackie.h).
+ * codec, the MIDI transport the host's (include/surface/mackie.h).
  */
 #include <stdlib.h>
 #include <string.h>
 
-#include <mackie/mackie.h>
-#include <mackie/mackie_codec.h>
-#include <surface/surface_mackie.h>
+#include <mackie/protocol.h>
+#include <mackie/codec.h>
+#include <surface/mackie.h>
 
 #define TIMECODE_MAX 16
 
