@@ -18,7 +18,7 @@ The code is plain C11 built with `-Wall -Wextra -Werror`, so a warning is a buil
 `$(PREFIX)/lib` (`LIBDIR=` to change it) and a pkg-config file, so a consumer builds with:
 
 ```
-cc app.c $(pkg-config --cflags --libs libsurface)
+cc app.c $(pkg-config --cflags --libs surface)
 ```
 
 (`--static` adds libm for a link against the archive.)
@@ -56,20 +56,20 @@ per clone with `git config core.hooksPath .githooks`.
 ## The DigiNet module
 
 `libsurface-diginet` and `tools/surface-c24` need libdiginet with the desk mux
-(`diginet/transport/diginet_mux.h`, libdiginet 0.1.10 and later). `DIGINET` says what to do:
+(`diginet/transport/mux.h`, libdiginet 0.1.10 and later). `DIGINET` says what to do:
 
 ```
 make                                   # DIGINET=auto: the module when libdiginet is found, else a SKIP line
 make DIGINET=yes                       # the module, or a failed build (the packages)
 make DIGINET=no                        # the core alone
-make DIGINET_SRC=../libdiginet         # libdiginet from a built source tree instead of pkg-config
+make DIGINET_SRC=../libdiginet         # diginet from a built source tree instead of pkg-config
 make DIGINET_SRC=../libdiginet test    # + the module's tests
 ```
 
 A source tree is linked from its archives, into the shared library too: that is for working on
 the two together, never for a package. `make shared` adds `libsurface-diginet.so` (its own soname,
 `SURFACE_DIGINET_ABI`) and `surface-c24` linked to it; `make install` adds the header,
-`libsurface-diginet.pc` and the tool.
+`surface-diginet.pc` and the tool.
 
 `surface-c24`'s default helper is `DIGINET_SRC`'s `tools/diginet-packet-helper`, else
 `diginet-packet-helper` in PATH (`SURFACE_C24_HELPER=` builds it to look in PATH always, as the
@@ -97,7 +97,7 @@ The module's tests, in `tests/diginet/`, run after the core's:
 
 ## The Mackie module
 
-`libsurface-mackie` is built when libmackie is found: through pkg-config, or from a built tree with
+`surface-mackie` is built when mackie is found: through pkg-config, or from a built tree with
 `MACKIE_SRC=../libmackie`. `MACKIE=auto` (the default) builds it when found, `MACKIE=yes` stops the
 build when not, `MACKIE=no` never builds it. `make test` runs `tests/mackie/test_mackie` when it is
 built, and says SKIP when it is not.

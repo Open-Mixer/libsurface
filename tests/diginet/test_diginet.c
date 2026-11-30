@@ -30,8 +30,8 @@
 
 #include <diginet/testsupport/desk_emu.h>
 
-#include <diginet/diginet_codec.h>
-#include <surface/surface_diginet.h>
+#include <diginet/codec.h>
+#include <surface/diginet.h>
 
 static int fails;
 #define CHK(cond) do { \

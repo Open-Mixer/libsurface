@@ -23,7 +23,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 check() {
 	t=$1 bad=0
 	ver=$(cat "$t/VERSION" 2>/dev/null)
-	hdr=$t/include/surface/surface.h spec=$t/packaging/libsurface.spec
+	hdr=$t/include/surface/device.h spec=$t/packaging/libsurface.spec
 	hver=$(sed -n 's/^#define SURFACE_VERSION_STRING "\(.*\)"/\1/p' "$hdr")
 	abi=$(sed -n 's/^#define SURFACE_ABI  *\([0-9][0-9]*\)$/\1/p' "$hdr")
 	if [ -z "$ver" ] || [ -z "$abi" ]; then
@@ -35,7 +35,7 @@ check() {
 	deb_ver=$(sed -n '1s/^[^ ]* (\([^)]*\)).*/\1/p' "$t/debian/changelog")
 	deb_ver=${deb_ver%%~*}   # an untagged build stamps ~git<sha> on the top entry
 	deb_abi=$(sed -n 's/^Package: libsurface\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
-	dabi=$(sed -n 's/^#define SURFACE_DIGINET_ABI  *\([0-9][0-9]*\)$/\1/p' "$t/include/surface/surface_diginet.h")
+	dabi=$(sed -n 's/^#define SURFACE_DIGINET_ABI  *\([0-9][0-9]*\)$/\1/p' "$t/include/surface/diginet.h")
 	spec_dabi=$(sed -n 's/^%global dabi  *//p' "$spec")
 	deb_dabi=$(sed -n 's/^Package: libsurface-diginet\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 
@@ -57,7 +57,7 @@ check() {
 	grep -q "^Depends:.* $p (= \${binary:Version})" "$t/debian/control" ||
 		{ echo "  ARM 3: libsurface-diginet-dev does not depend on $p"; bad=1; }
 
-	mabi=$(sed -n 's/^#define SURFACE_MACKIE_ABI  *\([0-9][0-9]*\)$/\1/p' "$t/include/surface/surface_mackie.h")
+	mabi=$(sed -n 's/^#define SURFACE_MACKIE_ABI  *\([0-9][0-9]*\)$/\1/p' "$t/include/surface/mackie.h")
 	spec_mabi=$(sed -n 's/^%global mabi  *//p' "$spec")
 	deb_mabi=$(sed -n 's/^Package: libsurface-mackie\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 	[ -n "$mabi" ] || { echo "  ARM 4: could not read SURFACE_MACKIE_ABI"; return 1; }
@@ -73,8 +73,8 @@ check() {
 plant() { # dir [sed-expression file]
 	mkdir -p "$1/include/surface" "$1/packaging" "$1/debian"
 	cp "$ROOT/VERSION" "$1/"
-	cp "$ROOT/include/surface/surface.h" "$ROOT/include/surface/surface_diginet.h" \
-	   "$ROOT/include/surface/surface_mackie.h" "$1/include/surface/"
+	cp "$ROOT/include/surface/device.h" "$ROOT/include/surface/diginet.h" \
+	   "$ROOT/include/surface/mackie.h" "$1/include/surface/"
 	cp "$ROOT/packaging/libsurface.spec" "$1/packaging/"
 	cp "$ROOT/debian/changelog" "$ROOT/debian/control" "$ROOT"/debian/*.install "$1/debian/"
 	[ $# -lt 3 ] || sed -i "$2" "$1/$3"
@@ -98,4 +98,4 @@ if check "$tmp/bad4" >/dev/null; then
 	exit 2
 fi
 check "$ROOT" || exit 1
-echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), sonames $(sed -n 's/^#define SURFACE_ABI  *//p' "$ROOT/include/surface/surface.h") (core) and $(sed -n 's/^#define SURFACE_DIGINET_ABI  *//p' "$ROOT/include/surface/surface_diginet.h") (diginet) and $(sed -n 's/^#define SURFACE_MACKIE_ABI  *//p' "$ROOT/include/surface/surface_mackie.h") (mackie) agree everywhere"
+echo "conformance-packaging: VERSION $(cat "$ROOT/VERSION"), sonames $(sed -n 's/^#define SURFACE_ABI  *//p' "$ROOT/include/surface/device.h") (core) and $(sed -n 's/^#define SURFACE_DIGINET_ABI  *//p' "$ROOT/include/surface/diginet.h") (diginet) and $(sed -n 's/^#define SURFACE_MACKIE_ABI  *//p' "$ROOT/include/surface/mackie.h") (mackie) agree everywhere"

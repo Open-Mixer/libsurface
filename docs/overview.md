@@ -23,7 +23,7 @@ What it is not: it speaks no wire, owns no socket, thread or clock, and knows no
 
 ## The Mackie module
 
-`libsurface-mackie` ([`include/surface/surface_mackie.h`](../include/surface/surface_mackie.h), `src/mackie/`) drives a Mackie Control surface such as the Behringer X-Touch, with libmackie as its codec:
+`libsurface-mackie` ([`include/surface/mackie.h`](../include/surface/mackie.h), `src/mackie/`) drives a Mackie Control surface such as the Behringer X-Touch, with libmackie as its codec:
 
 - **The transport is the host's.** Every message the module writes goes to the host's write callback as one complete MIDI message, and the host hands over each message it receives. The module owns no port, thread or clock.
 - **The map is the host's.** The control map is a `struct mackie_map` filled from the host's own surface profile, checked whole at open.
@@ -32,7 +32,7 @@ What it is not: it speaks no wire, owns no socket, thread or clock, and knows no
 
 ## The DigiNet module
 
-`libsurface-diginet` ([`include/surface/surface_diginet.h`](../include/surface/surface_diginet.h), `src/diginet/`) drives a Digidesign Control|24 over libdiginet's desk mux:
+`libsurface-diginet` ([`include/surface/diginet.h`](../include/surface/diginet.h), `src/diginet/`) drives a Digidesign Control|24 over libdiginet's desk mux:
 
 - **One listener for every desk.** One packet socket hears every interface (libdiginet's `diginet_packet_open_any`, or the descriptor `diginet-packet-helper` hands over); each desk that announces is reported to the host with its MAC, interface, name and version, and the host attaches the ones it wants.
 - **One surface per desk,** with the Control|24 geometry: 24 strips, 10-bit faders, 14-segment meters on two sides, 15-LED rings, 4-character scribbles, an 8-digit counter, the touch-release debounce and the set-point echo.
@@ -55,10 +55,10 @@ surface_diginet_service(d, now_us);
 
 ## The API
 
-Everything is in [`include/surface/surface.h`](../include/surface/surface.h).
+Everything is in [`include/surface/device.h`](../include/surface/device.h).
 
 ```c
-#include <surface/surface.h>
+#include <surface/device.h>
 
 struct surface_config c = { .ops = &my_backend_ops, .backend = dev, .event = on_event, .event_ctx = host };
 surface_geometry_preset(SURFACE_MODEL_CONTROL24, &c.geometry);
@@ -84,5 +84,5 @@ Up the seam go events with the strip's target; down go fader targets, LED states
 
 ## Building
 
-`make`, `make test`, `make install`. A C11 compiler, `make` and libm for the core; the DigiNet module is built when libdiginet with the desk mux is found (pkg-config, or `make DIGINET_SRC=../libdiginet`). See [BUILDING.md](../BUILDING.md).
+`make`, `make test`, `make install`. A C11 compiler, `make` and libm for the core; the DigiNet module is built when diginet with the desk mux is found (pkg-config, or `make DIGINET_SRC=../libdiginet`). See [BUILDING.md](../BUILDING.md).
 

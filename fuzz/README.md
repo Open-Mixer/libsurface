@@ -21,8 +21,8 @@ length, so a read one byte past it is a sanitizer report.
 
 A check that takes its expected value from the code it judges holds for a library that is wrong
 the same way. So no check here compares libsurface with itself. `fuzz/spec.h` is the library as
-the harnesses hold it, written from the comments of `include/surface/surface.h` and
-`include/surface/surface_diginet_keys.h`: the sizes, the status codes, the two presets, the meter
+the harnesses hold it, written from the comments of `include/surface/device.h` and
+`include/surface/diginet_keys.h`: the sizes, the status codes, the two presets, the meter
 law, the ring renderer bit by bit, the text of a scribble strip, each with a `contract:` line
 naming the words it stands on. Each harness also keeps a model of its own, run beside the library:
 the bank window (`fuzz_bank`), the hand on each cap and the position last written to it

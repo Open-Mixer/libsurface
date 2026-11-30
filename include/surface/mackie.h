@@ -19,8 +19,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <surface/surface.h>
-#include <mackie/mackie.h>
+#include <surface/device.h>
+#include <mackie/protocol.h>
 
 #ifdef __cplusplus
 extern "C" {

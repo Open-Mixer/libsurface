@@ -26,7 +26,7 @@
  *     level of every strip paints at once); a call that moved nothing clears nothing: a step,
  *     show or jump that stayed, a refused list, a new master.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 

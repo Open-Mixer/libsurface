@@ -32,7 +32,7 @@
  *   - blank: a blanked strip shows spaces in every row and an empty ring, and replays so; on an
  *     online device every side of its meter is written, and written 0.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 

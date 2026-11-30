@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <surface/surface.h>
+#include <surface/device.h>
 
 static int fails;
 #define CHK(cond) do { \

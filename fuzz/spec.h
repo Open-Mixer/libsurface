@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libsurface as the harnesses hold it, written from include/surface/surface.h (its comments are
+/* libsurface as the harnesses hold it, written from include/surface/device.h (its comments are
  * the contract) and docs/surface-c24.1, not from src/. Every value carries a `contract:` line
  * naming the text it stands on. No check compares the library with itself: the expected value
  * of a check is one of these, or is worked out here, from the contract's words, by a reader of

@@ -5,7 +5,7 @@
  * section keys on zones 0x18..0x1D only, and surface_c24_key_find() answering each entry and nothing else. */
 #include <stdio.h>
 #include <string.h>
-#include "surface/surface_diginet_keys.h"
+#include "surface/diginet_keys.h"
 
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { fails++; printf("FAIL "); printf(__VA_ARGS__); printf("\n"); } } while (0)

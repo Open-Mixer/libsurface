@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# The motor and meter timing constants are declared ONCE, in include/surface/surface.h, and every
+# The motor and meter timing constants are declared ONCE, in include/surface/device.h, and every
 # other file reads them by name (audit 2026-09-25 X4: the TypeScript suites re-declared
 # IMPLICIT_TOUCH_MS as 600 and hard-coded the coalesce window's 80 as a 120 ms settle: two
 # copies of each, free to drift apart).
@@ -21,7 +21,7 @@ SURFACE_C24_RELEASE_DEBOUNCE_MS SURFACE_METER_KEEPALIVE_MS SURFACE_METER_STEP_HY
 
 check() {
 	t=$1 bad=0
-	hdr=$t/include/surface/surface.h
+	hdr=$t/include/surface/device.h
 	for n in $NAMES; do
 		v=$(sed -n "s/^#define $n  *\([0-9.][0-9.]*\)\$/\1/p" "$hdr")
 		[ -n "$v" ] || { echo "  ARM 1: $n is not defined in surface.h"; bad=1; continue; }
