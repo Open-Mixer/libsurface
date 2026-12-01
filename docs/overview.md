@@ -1,6 +1,6 @@
 # libsurface: overview
 
-The design is [FreeMixer/libdiginet#29](https://github.com/FreeMixer/libdiginet/issues/29). This repository holds the core and its optional modules, one per device family, each its own library and package so a host installs only what it uses:
+The design is *Control|24 and ProControl as plug-and-play surfaces, and one device layer for every surface* (the libdiginet surface design). This repository holds the core and its optional modules, one per device family, each its own library and package so a host installs only what it uses:
 
 | Module | Library | Packages | Needs |
 |---|---|---|---|

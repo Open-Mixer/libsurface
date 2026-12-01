@@ -3,7 +3,7 @@
  *
  * libsurface-diginet: libsurface's DigiNet module, a Control|24 under libsurface. One listener
  * for every desk over one packet socket (libdiginet's desk mux, diginet_mux.h); one struct surface
- * per desk the host attaches. The design is FreeMixer/libdiginet#29, sections 4.2, 5.3 and 6.
+ * per desk the host attaches. The design is the libdiginet surface design, sections 4.2, 5.3 and 6.
  *
  *   - A desk that announces is reported to the host (the desk callback, present = 1) with its
  *     MAC, interface, name and version. The host attaches it: a surface with the Control|24
