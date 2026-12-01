@@ -9,7 +9,7 @@
  * What it is not: it speaks no wire (a backend encodes, through struct surface_backend_ops),
  * and it knows no mixing semantics. A host names what a strip shows by an opaque
  * surface_target, maps a key id to a verb in its own table, and owns names, colours and
- * dB laws. The design is FreeMixer/libdiginet#29, sections 4 and 5.
+ * dB laws. The design is the libdiginet surface design, sections 4 and 5.
  *
  * No thread, no clock: every call that needs time takes the caller's now_us, and
  * surface_deadline() / surface_tick() run the timers, as libdiginet's session does. One
