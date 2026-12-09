@@ -18,7 +18,7 @@ Version:        0.2.4
 %global dabi 0
 # The Mackie module's: SURFACE_MACKIE_ABI of include/surface/surface_mackie.h, the same way.
 %global mabi 0
-Release:        1%{?dist}
+Release:        %{?omx_build}%{!?omx_build:1}%{?dist}
 Summary:        Motor faders, touch and banks for any motorised control surface
 
 License:        GPL-3.0-or-later
