@@ -30,14 +30,14 @@ BuildRequires:  make
 BuildRequires:  git-core
 BuildRequires:  pkgconf-pkg-config
 %if %{with diginet}
-# the desk mux (diginet/transport/mux.h) is in libdiginet from 0.1.4
-BuildRequires:  pkgconfig(diginet-transport) >= 0.1.10
+# the desk mux (diginet/transport/mux.h) by its standard name is in libdiginet from 0.2.0
+BuildRequires:  pkgconfig(diginet-transport) >= 0.2.0
 # the module's tests run on libdiginet's desk emulator and child harness (emu_child.h), installed
 # as test support from 0.1.8
-BuildRequires:  pkgconfig(diginet-emu) >= 0.1.10
+BuildRequires:  pkgconfig(diginet-emu) >= 0.2.0
 %endif
 %if %{with mackie}
-BuildRequires:  pkgconfig(mackie) >= 0.1.0
+BuildRequires:  pkgconfig(mackie) >= 0.2.0
 %endif
 
 %description
@@ -113,7 +113,7 @@ Its documentation is on openmixer.org.
 Summary:        Development files for libsurface-mackie
 Requires:       libsurface-mackie%{?_isa} = %{version}-%{release}
 Requires:       %{name}-devel%{?_isa} = %{version}-%{release}
-Requires:       pkgconfig(mackie) >= 0.1.0
+Requires:       pkgconfig(mackie) >= 0.2.0
 
 %description -n libsurface-mackie-devel
 The header and the pkg-config file (surface-mackie) for building a host that drives an MCU

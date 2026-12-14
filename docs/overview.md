@@ -5,8 +5,8 @@ The design is *Control|24 and ProControl as plug-and-play surfaces, and one devi
 | Module | Library | Packages | Needs |
 |---|---|---|---|
 | core | `libsurface` | `libsurface`, `libsurface-devel` (deb: `libsurface0`, `libsurface-dev`) | libc, libm |
-| Mackie Control: the X-Touch | `libsurface-mackie` | `libsurface-mackie`, `libsurface-mackie-devel` (deb: `libsurface-mackie0`, `libsurface-mackie-dev`) | [libmackie](https://github.com/Open-Mixer/libmackie) 0.1.0 or later |
-| DigiNet: the Control\|24 | `libsurface-diginet` | `libsurface-diginet`, `libsurface-diginet-devel`, `surface-c24` (deb: `libsurface-diginet0`, `libsurface-diginet-dev`, `surface-c24`) | [libdiginet](https://github.com/Open-Mixer/libdiginet) 0.1.10 or later |
+| Mackie Control: the X-Touch | `libsurface-mackie` | `libsurface-mackie`, `libsurface-mackie-devel` (deb: `libsurface-mackie0`, `libsurface-mackie-dev`) | [libmackie](https://github.com/Open-Mixer/libmackie) 0.2.0 or later |
+| DigiNet: the Control\|24 | `libsurface-diginet` | `libsurface-diginet`, `libsurface-diginet-devel`, `surface-c24` (deb: `libsurface-diginet0`, `libsurface-diginet-dev`, `surface-c24`) | [libdiginet](https://github.com/Open-Mixer/libdiginet) 0.2.0 or later |
 
 The protocol libraries stay independent and never depend on libsurface. The Python binding comes in a later phase.
 

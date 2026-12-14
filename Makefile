@@ -50,7 +50,7 @@ libsurface.a: $(OBJS)
 	$(AR) rcs $@ $(OBJS)
 
 # ---- the DigiNet module (libsurface-diginet) ------------------------------------------------
-# Built when libdiginet with the desk mux (diginet/transport/mux.h, libdiginet 0.1.4 and
+# Built when libdiginet with the desk mux (diginet/transport/mux.h, libdiginet 0.2.0 and
 # later) is found: through pkg-config when it is installed, or from a built source tree with
 #   make DIGINET_SRC=../libdiginet
 # which is linked from its archives (for working on the two together, never for a package).
@@ -77,7 +77,7 @@ HAVE_DIGINET := $(shell printf '\043include <diginet/transport/mux.h>\n' | \
 	$(CC) $(DIGINET_CFLAGS) -E -x c - >/dev/null 2>&1 && echo yes)
 endif
 DIGINET_NONE := libdiginet with the desk mux (diginet/transport/mux.h) was not found: \
-	install libdiginet 0.1.10 or later, or set DIGINET_SRC to a built libdiginet tree
+	install libdiginet 0.2.0 or later, or set DIGINET_SRC to a built libdiginet tree
 ifeq ($(DIGINET),no)
 DIGINET_NONE := DIGINET=no
 endif
@@ -165,7 +165,7 @@ ifneq ($(MACKIE),no)
 HAVE_MACKIE := $(shell printf '\043include <mackie/codec.h>\n' | \
 	$(CC) $(MACKIE_CFLAGS) -E -x c - >/dev/null 2>&1 && echo yes)
 endif
-MACKIE_NONE := libmackie (mackie/codec.h) was not found: install libmackie 0.1.0 or later, or set \
+MACKIE_NONE := libmackie (mackie/codec.h) was not found: install libmackie 0.2.0 or later, or set \
 	MACKIE_SRC to a built libmackie tree
 ifeq ($(MACKIE),no)
 MACKIE_NONE := MACKIE=no
