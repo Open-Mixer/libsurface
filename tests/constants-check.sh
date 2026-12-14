@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 #
-# The motor and meter timing constants are declared ONCE, in include/surface/surface.h, and every
+# The motor and meter timing constants are declared ONCE, in include/surface/device.h, and every
 # other file reads them by name (audit 2026-09-25 X4: the TypeScript suites re-declared
 # IMPLICIT_TOUCH_MS as 600 and hard-coded the coalesce window's 80 as a 120 ms settle: two
 # copies of each, free to drift apart).
-#   ARM 1  each constant has exactly one #define in the tree, in surface.h;
+#   ARM 1  each constant has exactly one #define in the tree, in device.h;
 #   ARM 2  no source or test file defines a name with a constant's value and a unit of its
 #          kind (a re-declaration under another name);
 #   ARM 3  the library's code (src/*.c, comments aside) never spells a constant's value.
@@ -21,10 +21,10 @@ SURFACE_C24_RELEASE_DEBOUNCE_MS SURFACE_METER_KEEPALIVE_MS SURFACE_METER_STEP_HY
 
 check() {
 	t=$1 bad=0
-	hdr=$t/include/surface/surface.h
+	hdr=$t/include/surface/device.h
 	for n in $NAMES; do
 		v=$(sed -n "s/^#define $n  *\([0-9.][0-9.]*\)\$/\1/p" "$hdr")
-		[ -n "$v" ] || { echo "  ARM 1: $n is not defined in surface.h"; bad=1; continue; }
+		[ -n "$v" ] || { echo "  ARM 1: $n is not defined in device.h"; bad=1; continue; }
 		defs=$(grep -rn -E "^[[:space:]]*#[[:space:]]*define[[:space:]]+$n([[:space:](]|\$)" \
 			"$t/include" "$t/src" "$t/tests" 2>/dev/null | wc -l)
 		[ "$defs" -eq 1 ] || { echo "  ARM 1: $n has $defs definitions"; bad=1; }
@@ -45,10 +45,10 @@ tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/bad"
 cp -r "$ROOT/include" "$ROOT/src" "$ROOT/tests" "$tmp/bad/"
-printf '#define IMPLICIT_TOUCH_MS 600 /* mirrors surface.h */\n' >> "$tmp/bad/tests/harness.h"
+printf '#define IMPLICIT_TOUCH_MS 600 /* mirrors device.h */\n' >> "$tmp/bad/tests/harness.h"
 if check "$tmp/bad" >/dev/null; then
 	echo "NOT A RESULT: a tree that re-declares the implicit-touch window was not refused"
 	exit 2
 fi
 check "$ROOT" || exit 1
-echo "constants-check: $(echo $NAMES | wc -w) constants, each declared once in surface.h"
+echo "constants-check: $(echo $NAMES | wc -w) constants, each declared once in device.h"

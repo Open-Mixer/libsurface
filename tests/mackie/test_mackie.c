@@ -9,8 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <mackie/mackie_codec.h>
-#include <surface/surface_mackie.h>
+#include <mackie/codec.h>
+#include <surface/mackie.h>
 
 static int fails;
 #define CHK(c) do { if (!(c)) { fails++; fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)

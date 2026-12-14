@@ -15,3 +15,5 @@ __pycache__/
 !/tests/diginet/test_*.sh
 tests/mackie/test_mackie
 /fuzz/findings/
+# the shared checks CI checks out (Open-Mixer/.github at openmixer-v1)
+/dotgithub/

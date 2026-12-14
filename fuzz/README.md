@@ -21,8 +21,8 @@ length, so a read one byte past it is a sanitizer report.
 
 A check that takes its expected value from the code it judges holds for a library that is wrong
 the same way. So no check here compares libsurface with itself. `fuzz/spec.h` is the library as
-the harnesses hold it, written from the comments of `include/surface/surface.h` and
-`include/surface/surface_diginet_keys.h`: the sizes, the status codes, the two presets, the meter
+the harnesses hold it, written from the comments of `include/surface/device.h` and
+`include/surface/diginet_keys.h`: the sizes, the status codes, the two presets, the meter
 law, the ring renderer bit by bit, the text of a scribble strip, each with a `contract:` line
 naming the words it stands on. Each harness also keeps a model of its own, run beside the library:
 the bank window (`fuzz_bank`), the hand on each cap and the position last written to it
@@ -36,7 +36,7 @@ names its `contract:`, and carries one or more records, as OSS Verify's `tools/c
 
 ```
 /* The previous count holds while the unrounded value stays within 0.5 + hysteresis of it.
- * contract: surface.h SURFACE_METER_STEP_HYSTERESIS; spec.h spec_meter_step
+ * contract: device.h SURFACE_METER_STEP_HYSTERESIS; spec.h spec_meter_step
  * mutant: src/meter.c:35 `<= 0.5 + hysteresis` -> `< 0.5 + hysteresis`
  * input: hold-edge */
 ```

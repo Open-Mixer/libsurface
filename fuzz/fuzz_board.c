@@ -12,7 +12,7 @@
  * sanitizer report. The backend is the harness's own: it keeps the board a device would show,
  * and checks every call it gets.
  *
- * The harness holds what the host asked for on its own, from surface.h's words (the latest write
+ * The harness holds what the host asked for on its own, from device.h's words (the latest write
  * of each element wins), and the board the device shows. Properties, each an abort() in a check_
  * function:
  *   - create: a geometry with no strips, more than 32, no fader range, or more sides, LEDs,
@@ -22,7 +22,7 @@
  *     other is not; an LED table of max_leds entries is SURFACE_E_FULL for a key it does not hold.
  *   - offline: a device that is offline gets no call, whatever is written.
  *   - live: a write on an online device reaches the backend as the value the host wrote: an LED
- *     with its state, a ring as the mask surface.h renders, a scribble as the text of
+ *     with its state, a ring as the mask device.h renders, a scribble as the text of
  *     fuzz/spec.h, exactly the display's width, the counter as written up to 31 bytes, the
  *     colours up to one per strip.
  *   - args: every call the backend gets is within the geometry: a fader raw within its range, a
@@ -32,7 +32,7 @@
  *   - blank: a blanked strip shows spaces in every row and an empty ring, and replays so; on an
  *     online device every side of its meter is written, and written 0.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 
@@ -91,7 +91,7 @@ static int key_index(uint16_t key)
 FUZZ_CHECK check_led_key(int i)
 {
 	/* An LED reaches the device at a key the host wrote, never at another.
-	 * contract: surface.h surface_led ("latest wins"); surface_led takes the key of the LED it sets
+	 * contract: device.h surface_led ("latest wins"); surface_led takes the key of the LED it sets
 	 * mutant: src/surface.c:363 `s->ops.led(s->backend, key, st)` -> `s->ops.led(s->backend, key ^ 0x0400, st)`
 	 * input: leds */
 	if (i < 0)
@@ -101,7 +101,7 @@ FUZZ_CHECK check_led_key(int i)
 FUZZ_CHECK check_args_fader(unsigned strip, uint16_t raw)
 {
 	/* A fader is written at a strip that exists, master included, within the fader's range.
-	 * contract: surface.h struct surface_geometry fader_max ("16383 MCU pitch bend, 1023 DigiNet"),
+	 * contract: device.h struct surface_geometry fader_max ("16383 MCU pitch bend, 1023 DigiNet"),
 	 * strips ("a master fader is one more")
 	 * mutant: src/motor.c:71 `return 0;` -> `return s->g.fader_max + 1;`
 	 * input: online-blank */
@@ -112,7 +112,7 @@ FUZZ_CHECK check_args_fader(unsigned strip, uint16_t raw)
 FUZZ_CHECK check_args_ring(unsigned strip, uint32_t mask, int code)
 {
 	/* A ring is written at a strip that exists, a mask within the ring's LEDs.
-	 * contract: surface.h struct surface_backend_ops ring ("ring gets the LED mask, bit 0 the
+	 * contract: device.h struct surface_backend_ops ring ("ring gets the LED mask, bit 0 the
 	 * leftmost LED"), struct surface_geometry ring_leds
 	 * mutant: src/meter.c:96 `p ? span(0, p - 1) : 0` -> `p ? span(0, p) : 0`
 	 * input: ring-full */
@@ -127,7 +127,7 @@ FUZZ_CHECK check_args_scribble(unsigned strip, unsigned row, const char *text, s
 		bad = (unsigned char)text[i] < 0x20 || (unsigned char)text[i] > 0x7e;
 	/* A scribble is written at a strip and a row that exist, in the display's width, printable
 	 * ASCII.
-	 * contract: surface.h struct surface_geometry scribble_rows, scribble_chars
+	 * contract: device.h struct surface_geometry scribble_rows, scribble_chars
 	 * mutant: src/surface.c:410 `s->g.scribble_chars) : 0;` -> `s->g.scribble_chars + 1) : 0;`
 	 * input: scribbles */
 	if (bad)
@@ -178,7 +178,7 @@ static int op_ring_code(void *b, unsigned strip, uint32_t code)
 FUZZ_CHECK check_args_meter(unsigned strip, unsigned side, unsigned segments)
 {
 	/* A meter is written at a strip and a side that exist, within the segments of the bar.
-	 * contract: surface.h struct surface_geometry meter_sides, meter_segments
+	 * contract: device.h struct surface_geometry meter_sides, meter_segments
 	 * mutant: src/surface.c:453 `side, 0) > 0` -> `side, 255) > 0`
 	 * input: online-blank */
 	if (strip >= W.g.strips || side >= W.g.meter_sides || segments > W.g.meter_segments)
@@ -223,7 +223,7 @@ static int op_counter(void *b, const char *text)
 FUZZ_CHECK check_args_colour(const uint8_t *per_strip, size_t n)
 {
 	/* The colours handed over are at most one per strip, from a list that is there.
-	 * contract: surface.h struct surface_backend_ops colour ("colour may be NULL")
+	 * contract: device.h struct surface_backend_ops colour ("colour may be NULL")
 	 * mutant: src/surface.c:431 `n = s->g.strips;` -> `n = s->g.strips + 1;`
 	 * input: colours */
 	if (n > W.g.strips || (n && !per_strip))
@@ -246,7 +246,7 @@ static const struct surface_backend_ops ops = {
 	.scribble = op_scribble, .counter = op_counter, .colour = op_colour, .ring_code = op_ring_code,
 };
 
-/* ---- the expected creation, from surface.h's sizes ---------------------------------------- */
+/* ---- the expected creation, from device.h's sizes ---------------------------------------- */
 
 static int spec_geometry_ok(const struct surface_geometry *g)
 {
@@ -272,13 +272,13 @@ FUZZ_CHECK check_create(const struct surface_geometry *g, int rc, const struct s
 {
 	/* A geometry inside the sizes makes a surface, any other is refused with SURFACE_E_ARG and
 	 * leaves no surface.
-	 * contract: surface.h "Sizes", surface_create ("*out is NULL on failure")
+	 * contract: device.h "Sizes", surface_create ("*out is NULL on failure")
 	 * mutant: src/surface.c:63 `g->strips <= SURFACE_MAX_STRIPS` -> `g->strips <= SURFACE_MAX_STRIPS + 1`
 	 * input: geometry-1 */
 	if (spec_geometry_ok(g) ? rc != SPEC_OK || !s : rc != SPEC_E_ARG || s)
 		abort();
 	/* A new surface is offline, and its geometry is the one it was given, field by field.
-	 * contract: surface.h surface_create ("A new surface is offline until surface_in_online()"),
+	 * contract: device.h surface_create ("A new surface is offline until surface_in_online()"),
 	 * surface_geometry_of
 	 * mutant: src/surface.c:116 `return s ? s->online : 0;` -> `return s ? !s->online : 0;`
 	 * input: geometry-2
@@ -294,7 +294,7 @@ FUZZ_CHECK check_refusal(int rc, int bad)
 {
 	/* An argument that is not there (a strip off the geometry, an LED state past FLASH, a NULL
 	 * text) is SURFACE_E_ARG; the same call with arguments that are there is not.
-	 * contract: surface.h SURFACE_E_ARG ("a NULL pointer, a strip off the geometry, an
+	 * contract: device.h SURFACE_E_ARG ("a NULL pointer, a strip off the geometry, an
 	 * impossible value")
 	 * mutant: src/surface.c:369 `strip >= s->g.strips)` -> `strip > s->g.strips)`
 	 * input: refusals */
@@ -305,7 +305,7 @@ FUZZ_CHECK check_refusal(int rc, int bad)
 FUZZ_CHECK check_offline(unsigned calls_before)
 {
 	/* A device that is offline gets no call, whatever is written.
-	 * contract: surface.h surface_in_online ("A new surface is offline until
+	 * contract: device.h surface_in_online ("A new surface is offline until
 	 * surface_in_online()"), the board shadow ("latest wins, kept in the board shadow")
 	 * mutant: src/surface.c:375 `return s->online ? s->ops.ring(s->backend, strip, st->ring) : 0;` -> `return s->ops.ring(s->backend, strip, st->ring);`
 	 * input: offline-writes */
@@ -317,7 +317,7 @@ FUZZ_CHECK check_full(int rc, int is_new, unsigned held)
 {
 	/* A key the LED table does not hold, when it holds max_leds, is SURFACE_E_FULL; a key it
 	 * holds never is.
-	 * contract: surface.h SURFACE_E_FULL ("a fixed table is full (targets, LEDs)"),
+	 * contract: device.h SURFACE_E_FULL ("a fixed table is full (targets, LEDs)"),
 	 * struct surface_config max_leds ("keys in the LED shadow")
 	 * mutant: src/surface.c:364 `return l ? rc : SURFACE_E_FULL;` -> `return rc;`
 	 * input: led-full */
@@ -330,7 +330,7 @@ FUZZ_CHECK check_live_led(uint16_t key, enum surface_led st, unsigned calls_befo
 	(void)led_before; (void)led_value_before;
 	int i = key_index(key);
 	/* An LED written on an online device reaches it once, as written.
-	 * contract: surface.h surface_led ("latest wins")
+	 * contract: device.h surface_led ("latest wins")
 	 * mutant: src/surface.c:363 `s->ops.led(s->backend, key, st)` -> `s->ops.led(s->backend, key, SURFACE_LED_ON)`
 	 * input: leds */
 	if (W.calls != calls_before + 1 || !W.dev.led_seen[i] || W.dev.led[i] != (uint8_t)st)
@@ -339,8 +339,8 @@ FUZZ_CHECK check_live_led(uint16_t key, enum surface_led st, unsigned calls_befo
 
 FUZZ_CHECK check_live_ring(unsigned strip, int mode, double v, unsigned calls_before)
 {
-	/* A ring written on an online device reaches it once, as the mask surface.h renders.
-	 * contract: surface.h enum surface_ring_mode; spec.h spec_ring
+	/* A ring written on an online device reaches it once, as the mask device.h renders.
+	 * contract: device.h enum surface_ring_mode; spec.h spec_ring
 	 * mutant: src/surface.c:374 `st->ring = surface_ring_mask(m, v, s->g.ring_leds);` -> `st->ring = surface_ring_mask(m, v, s->g.ring_leds - 1);`
 	 * input: ring-modes */
 	if (W.calls != calls_before + 1 || !W.dev.ring_seen[strip] || W.dev.ring_code[strip] ||
@@ -351,7 +351,7 @@ FUZZ_CHECK check_live_ring(unsigned strip, int mode, double v, unsigned calls_be
 FUZZ_CHECK check_live_code(unsigned strip, uint32_t code, unsigned calls_before)
 {
 	/* A ring in the device's own code reaches it once, as it is.
-	 * contract: surface.h surface_ring_code ("takes the code as it is")
+	 * contract: device.h surface_ring_code ("takes the code as it is")
 	 * mutant: src/surface.c:386 `ring_code(s->backend, strip, code)` -> `ring_code(s->backend, strip, code & 0xff)`
 	 * input: ring-code */
 	if (W.calls != calls_before + 1 || !W.dev.ring_seen[strip] || !W.dev.ring_code[strip] ||
@@ -365,7 +365,7 @@ FUZZ_CHECK check_live_scribble(unsigned strip, unsigned row, const char *utf8, u
 	spec_scribble(want, W.g.scribble_chars, utf8);
 	/* A scribble reaches the device as the display shows it: one character per code point,
 	 * '?' for what is not ASCII, a space for a control character, padded and cut to the width.
-	 * contract: surface.h surface_scribble; spec.h spec_scribble
+	 * contract: device.h surface_scribble; spec.h spec_scribble
 	 * mutant: src/surface.c:397 `? '?'` -> `? '.'`
 	 * input: scribbles
 	 * mutant: src/surface.c:395 `(*p & 0xc0) == 0x80` -> `(*p & 0xc0) == 0xc0`
@@ -379,7 +379,7 @@ FUZZ_CHECK check_live_counter(const char *text, unsigned calls_before)
 {
 	size_t n = strlen(text) < SPEC_MAX_COUNTER - 1 ? strlen(text) : SPEC_MAX_COUNTER - 1;
 	/* The counter reaches the device as written, cut to 31 bytes.
-	 * contract: surface.h SURFACE_MAX_COUNTER ("bytes of counter text, dots included")
+	 * contract: device.h SURFACE_MAX_COUNTER ("bytes of counter text, dots included")
 	 * mutant: src/surface.c:420 `memcpy(s->counter, text, n);` -> `memcpy(s->counter, text, n ? n - 1 : 0);`
 	 * input: counters */
 	if (W.calls != calls_before + 1 || !W.dev.counter_seen || strlen(W.dev.counter) != n ||
@@ -395,7 +395,7 @@ FUZZ_CHECK check_live_colour(const uint8_t *per_strip, size_t n, unsigned calls_
 			       : W.calls != calls_before;
 	/* The colours reach the device as written, at most one per strip, and not at all where the
 	 * backend has no colour.
-	 * contract: surface.h surface_colour; struct surface_backend_ops colour ("may be NULL")
+	 * contract: device.h surface_colour; struct surface_backend_ops colour ("may be NULL")
 	 * mutant: src/surface.c:434 `s->ncolour = n;` -> `s->ncolour = n ? n - 1 : 0;`
 	 * input: colours */
 	if (bad)
@@ -409,7 +409,7 @@ FUZZ_CHECK check_blank(unsigned strip)
 		for (unsigned i = 0; i < W.g.scribble_chars; i++)
 			bad |= W.dev.scr[strip][r][i] != ' ';
 	/* A blanked strip shows spaces in every scribble row and an empty ring.
-	 * contract: surface.h surface_blank_strip ("its scribble rows, ring and meter blank")
+	 * contract: device.h surface_blank_strip ("its scribble rows, ring and meter blank")
 	 * mutant: src/surface.c:448 `surface_scribble(s, strip, r, "");` -> `surface_scribble(s, strip, r, "x");`
 	 * input: online-blank */
 	if (bad)
@@ -423,7 +423,7 @@ FUZZ_CHECK check_blank_meter(unsigned strip)
 		bad |= W.meter[strip][side] != 0;
 	/* A blanked strip on an online device shows an empty meter on every side: each side is
 	 * written, and written 0.
-	 * contract: surface.h surface_blank_strip ("its scribble rows, ring and meter blank")
+	 * contract: device.h surface_blank_strip ("its scribble rows, ring and meter blank")
 	 * mutant: src/surface.c:453 `side, 0) > 0` -> `side, s->g.meter_segments) > 0`
 	 * input: online-blank
 	 * mutant: src/surface.c:453 `s->online && s->ops.meter` -> `!s->online && s->ops.meter`
@@ -448,33 +448,33 @@ FUZZ_CHECK check_replay(void)
 	size_t want = W.has_colour ? w->ncolour : 0;
 	/* After the device comes online it shows every LED the host wrote, in the state it last
 	 * wrote, and none the host did not.
-	 * contract: surface.h surface_in_online ("replays the board"), "Element writes ... latest
+	 * contract: device.h surface_in_online ("replays the board"), "Element writes ... latest
 	 * wins, kept in the board shadow"
 	 * mutant: src/surface.c:490 `if (s->leds[i].used)` -> `if (s->leds[i].used && i)`
 	 * input: replay */
 	if (led)
 		abort();
 	/* Every ring, in the form the host last wrote it: a mask, or the device's own code.
-	 * contract: surface.h surface_ring, surface_ring_code ("kept in the board shadow and
+	 * contract: device.h surface_ring, surface_ring_code ("kept in the board shadow and
 	 * replayed as it is")
 	 * mutant: src/surface.c:494 `if (st->ring_set && st->ring_is_code)` -> `if (st->ring_set && !st->ring_is_code)`
 	 * input: replay */
 	if (ring)
 		abort();
 	/* Every scribble row the host wrote.
-	 * contract: surface.h surface_in_online ("replays the board")
+	 * contract: device.h surface_in_online ("replays the board")
 	 * mutant: src/surface.c:499 `if (st->scribble_set[r])` -> `if (st->scribble_set[r] && r == 0)`
 	 * input: replay */
 	if (scr)
 		abort();
 	/* The counter.
-	 * contract: surface.h surface_in_online ("replays the board")
+	 * contract: device.h surface_in_online ("replays the board")
 	 * mutant: src/surface.c:502 `if (s->counter_set)` -> `if (0)`
 	 * input: replay */
 	if (d->counter_seen != w->counter_seen || (w->counter_seen && strcmp(d->counter, w->counter)))
 		abort();
 	/* The colours, when the backend takes them and the host wrote any.
-	 * contract: surface.h surface_in_online ("replays the board")
+	 * contract: device.h surface_in_online ("replays the board")
 	 * mutant: src/surface.c:504 `if (s->ncolour && s->ops.colour)` -> `if (0)`
 	 * input: replay */
 	if (d->ncolour != want || (want && memcmp(d->colour, w->colour, want)))

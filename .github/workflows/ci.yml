@@ -63,17 +63,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: The shared checks, whose version-sites check tests/conformance-packaging.sh reads
+        uses: actions/checkout@v4
+        with:
+          repository: Open-Mixer/.github
+          ref: openmixer-v1
+          path: dotgithub
       - name: Build
         run: make
       - name: Unit tests
-        run: make test
+        run: make test OPENMIXER_DOTGITHUB="$PWD/dotgithub"
       - name: Shared library
         run: make shared
       - name: Install, and build a consumer against the installed tree
         run: |
           make install PREFIX=/usr DESTDIR="$PWD/stage"
           cat > consumer.c <<'C'
-          #include <surface/surface.h>
+          #include <surface/device.h>
           int main(void)
           {
                   struct surface_geometry g;
@@ -81,7 +87,7 @@ jobs:
           }
           C
           PKG_CONFIG_SYSROOT_DIR="$PWD/stage" PKG_CONFIG_LIBDIR="$PWD/stage/usr/lib/pkgconfig" \
-            sh -c 'cc consumer.c $(pkg-config --static --cflags --libs libsurface) -o consumer'
+            sh -c 'cc consumer.c $(pkg-config --static --cflags --libs surface) -o consumer'
           ./consumer
 
   # The DigiNet module (libsurface-diginet, surface-c24) against libdiginet's main: the desk mux is
@@ -108,6 +114,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: The shared checks, whose version-sites check tests/conformance-packaging.sh reads
+        uses: actions/checkout@v4
+        with:
+          repository: Open-Mixer/.github
+          ref: openmixer-v1
+          path: dotgithub
       - name: libdiginet, built from its main
         run: |
           git clone --depth 1 --branch "$SIBLING_BRANCH" https://github.com/Open-Mixer/libdiginet.git ../libdiginet
@@ -115,7 +127,7 @@ jobs:
       - name: Build, the module required
         run: make DIGINET_SRC=../libdiginet DIGINET=yes
       - name: Tests, the module's included
-        run: make DIGINET_SRC=../libdiginet DIGINET=yes test
+        run: make DIGINET_SRC=../libdiginet DIGINET=yes test OPENMIXER_DOTGITHUB="$PWD/dotgithub"
       - name: Shared libraries
         run: make DIGINET_SRC=../libdiginet DIGINET=yes shared
 
@@ -164,6 +176,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: The shared checks, whose version-sites check tests/conformance-packaging.sh reads
+        uses: actions/checkout@v4
+        with:
+          repository: Open-Mixer/.github
+          ref: openmixer-v1
+          path: dotgithub
       - name: libmackie, built from its main
         run: |
           git clone --depth 1 --branch "$SIBLING_BRANCH" https://github.com/Open-Mixer/libmackie.git ../libmackie
@@ -171,6 +189,6 @@ jobs:
       - name: Build, the module required
         run: make MACKIE_SRC=../libmackie MACKIE=yes
       - name: Tests, the module's included
-        run: make MACKIE_SRC=../libmackie MACKIE=yes test
+        run: make MACKIE_SRC=../libmackie MACKIE=yes test OPENMIXER_DOTGITHUB="$PWD/dotgithub"
       - name: Shared libraries
         run: make MACKIE_SRC=../libmackie MACKIE=yes shared

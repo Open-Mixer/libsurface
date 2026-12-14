@@ -10,7 +10,7 @@
  * ones with bit 15 set (an automation LED's key) and the ids between the strips and the zones
  * included. The table itself is checked once for each input.
  *
- * The expected entry is worked out here from surface_diginet_keys.h's words: a key is
+ * The expected entry is worked out here from diginet_keys.h's words: a key is
  * SURFACE_DIGINET_KEY(button, id), the button the seven bits at 8, the id the low byte; an id
  * of 0x18..0x1D (SURFACE_C24_ZONE_FIRST..LAST) names a section key of that zone, any other id a
  * strip button, whose entry has zone 0. Properties, each an abort() in a check_ function:
@@ -19,11 +19,11 @@
  *   - table: no two entries share a button and a zone; a zone is 0 or 0x18..0x1D; every entry
  *     has a name and a section; the entries are listed as the header says, section keys by zone
  *     and button and then the strip buttons by code.
- *   - measured: the strip buttons measured on the desk (surface_diginet_keys.h, R10) are in the
+ *   - measured: the strip buttons measured on the desk (diginet_keys.h, R10) are in the
  *     table as measured, and light but SURFACE_DIGINET_BTN_AUTO, whose mode shows on the
  *     automation LEDs.
  */
-#include <surface/surface_diginet_keys.h>
+#include <surface/diginet_keys.h>
 
 #include "fuzz.h"
 
@@ -41,7 +41,7 @@ FUZZ_CHECK check_find(uint16_t key, const struct surface_c24_key *got)
 			matches++;
 		}
 	/* A key with an entry in the table finds that entry.
-	 * contract: surface_diginet_keys.h surface_c24_key_find ("the entry of a decoded key")
+	 * contract: diginet_keys.h surface_c24_key_find ("the entry of a decoded key")
 	 * mutant: src/diginet/c24_keys.c:203 `(section ? k->zone == id : k->zone == 0)` -> `(section ? k->zone == id : 1)`
 	 * input: table
 	 * mutant: src/diginet/c24_keys.c:199 `(key >> 8) & 0x7f` -> `(key >> 8) & 0xff`
@@ -49,7 +49,7 @@ FUZZ_CHECK check_find(uint16_t key, const struct surface_c24_key *got)
 	if (matches == 1 && got != &surface_c24_keys[at])
 		abort();
 	/* A key the table does not name finds NULL.
-	 * contract: surface_diginet_keys.h surface_c24_key_find ("or NULL for a key the table does not name")
+	 * contract: diginet_keys.h surface_c24_key_find ("or NULL for a key the table does not name")
 	 * mutant: src/diginet/c24_keys.c:203 `k->button == button && ` -> ``
 	 * input: unknown */
 	if (matches == 0 && got)
@@ -64,7 +64,7 @@ FUZZ_CHECK check_table(void)
 			dup |= surface_c24_keys[i].button == surface_c24_keys[j].button &&
 			       surface_c24_keys[i].zone == surface_c24_keys[j].zone;
 	/* No two entries share a button and a zone: a lookup has one answer.
-	 * contract: surface_diginet_keys.h struct surface_c24_key ("button: the key byte", "zone:
+	 * contract: diginet_keys.h struct surface_c24_key ("button: the key byte", "zone:
 	 * 0x18..0x1D for a section key; 0 for a strip button")
 	 * mutant: src/diginet/c24_keys.c:10 `{ 0x01, 0x18,` -> `{ 0x00, 0x18,`
 	 * input: keys */
@@ -74,7 +74,7 @@ FUZZ_CHECK check_table(void)
 		const struct surface_c24_key *k = &surface_c24_keys[i];
 	/* A zone is 0 or a section's; every entry is named and in a section of the panel; a flag is
 	 * 0 or 1.
-	 * contract: surface_diginet_keys.h struct surface_c24_key
+	 * contract: diginet_keys.h struct surface_c24_key
 	 * mutant: src/diginet/c24_keys.c:11 `{ 0x02, 0x18,` -> `{ 0x02, 0x1e,`
 	 * input: keys */
 		if ((k->zone != 0 && (k->zone < ZONE_FIRST || k->zone > ZONE_LAST)) || !k->name || !k->name[0] ||
@@ -84,7 +84,7 @@ FUZZ_CHECK check_table(void)
 	for (size_t i = 1; i < surface_c24_nkeys; i++) {
 		const struct surface_c24_key *a = &surface_c24_keys[i - 1], *b = &surface_c24_keys[i];
 	/* The entries are listed section keys by zone and button, then the strip buttons by code.
-	 * contract: surface_diginet_keys.h "Every key, section keys by zone and button, then the strip
+	 * contract: diginet_keys.h "Every key, section keys by zone and button, then the strip
 	 * buttons by code."
 	 * mutant: src/diginet/c24_keys.c:180 `{ 0x00, 0x00, 1, 0, "RecArm"` -> `{ 0x0e, 0x00, 1, 0, "RecArm"`
 	 * input: keys */
@@ -104,7 +104,7 @@ FUZZ_CHECK check_measured(void)
 				k = &surface_c24_keys[i];
 	/* The strip buttons measured on the desk (R10) are measured, and have an LED but the AUTO
 	 * button.
-	 * contract: surface_diginet_keys.h "The strip buttons measured on the desk (R10)",
+	 * contract: diginet_keys.h "The strip buttons measured on the desk (R10)",
 	 * SURFACE_DIGINET_BTN_AUTO ("its mode shows on the automation LEDs"), BTN_ACTIVE ("lights
 	 * SWITCH ACTIVE")
 	 * mutant: src/diginet/c24_keys.c:181 `{ 0x01, 0x00, 1, 1,` -> `{ 0x01, 0x00, 1, 0,`

@@ -1,3 +1,15 @@
+libsurface (0.3.0) unstable; urgency=medium
+
+  * The naming standard: the headers say what they hold, <surface/device.h>,
+    <surface/diginet.h>, <surface/diginet_keys.h>, <surface/mackie.h>.
+  * The pkg-config files are surface, surface-diginet and surface-mackie.
+  * The modules ask for diginet's and mackie's standard names: <diginet/...>,
+    diginet-transport.pc, diginet-emu.pc, <mackie/codec.h>, mackie.pc.
+  * An incompatible change for a consumer, which spells the new names; the
+    sonames stay at 0.
+
+ -- Pau Aliagas <linuxnow@gmail.com>  Mon, 14 Dec 2026 09:00:00 +0100
+
 libsurface (0.2.4) unstable; urgency=medium
 
   * libdiginet floor 0.1.10 (the census release), ceiling << 0.2.
