@@ -5,6 +5,6 @@ includedir=@INCDIR@
 Name: surface-mackie
 Description: libsurface's Mackie module: an MCU surface such as the X-Touch under libsurface, over libmackie
 Version: @VERSION@
-Requires: surface mackie >= 0.2.0
+Requires: surface mackie
 Libs: -L${libdir} -lsurface-mackie
 Cflags: -I${includedir}
