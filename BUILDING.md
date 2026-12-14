@@ -62,7 +62,7 @@ per clone with `git config core.hooksPath .githooks`.
 make                                   # DIGINET=auto: the module when libdiginet is found, else a SKIP line
 make DIGINET=yes                       # the module, or a failed build (the packages)
 make DIGINET=no                        # the core alone
-make DIGINET_SRC=../diginet         # diginet from a built source tree instead of pkg-config
+make DIGINET_SRC=../libdiginet         # diginet from a built source tree, not the installed one
 make DIGINET_SRC=../libdiginet test    # + the module's tests
 ```
 

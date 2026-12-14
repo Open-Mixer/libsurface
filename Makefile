@@ -149,7 +149,8 @@ test-diginet:
 endif
 
 # ---- the Mackie module (libsurface-mackie): MCU surfaces such as the X-Touch, over libmackie ----
-# Built when mackie is found: through pkg-config, or from a built tree with MACKIE_SRC=../mackie.
+# Built when mackie is found through pkg-config, or from a built tree:
+# MACKIE_SRC=../libmackie.
 # MACKIE=auto (the default) builds it when found, MACKIE=yes stops the build when not, MACKIE=no never.
 MACKIE_SRC ?=
 ifneq ($(MACKIE_SRC),)
