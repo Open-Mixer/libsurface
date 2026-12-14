@@ -15,8 +15,8 @@
  * surface_deadline() / surface_tick() run the timers, as libdiginet's session does. One
  * allocation, in surface_create(); nothing after it.
  */
-#ifndef SURFACE_H
-#define SURFACE_H
+#ifndef SURFACE_DEVICE_H
+#define SURFACE_DEVICE_H
 
 #include <stddef.h>
 #include <stdint.h>

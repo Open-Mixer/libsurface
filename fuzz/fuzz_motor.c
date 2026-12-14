@@ -7,11 +7,11 @@
  *
  * Input: a surface (the X-Touch or the Control|24, with a table of 1 to 6 motor states or the
  * default), a list of targets, then a program, one operation after another until the input
- * ends. A position the host serves or paints is within 0..1, as surface.h says; a cap written
+ * ends. A position the host serves or paints is within 0..1, as device.h says; a cap written
  * outside the policy (surface_strip_fader) is given any number. The clock is the program's: it starts where the input says, and every operation, then
  * every run to a deadline, moves it on by a step the input chooses. It never goes back.
  *
- * The backend answers every write; the harness keeps, from surface.h's words, what a hand holds
+ * The backend answers every write; the harness keeps, from device.h's words, what a hand holds
  * (a touch lasts SURFACE_TOUCH_TIMEOUT_MS where the geometry says so, a release on the Control|24
  * waits its debounce for a touch-on to cancel it), the position it last saw written to each cap,
  * and what each input call owes the host. Properties, each an abort() in a check_ function:
@@ -35,7 +35,7 @@
  *     hand, no pending release, no flush that a served value, a paint or a report could have
  *     armed); a tick before it does nothing; a tick at it leaves nothing due.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 
@@ -82,7 +82,7 @@ FUZZ_CHECK check_hand(unsigned strip, uint16_t raw)
 {
 	/* The motor writes no cap a hand holds. The Control|24 holds its own set-point and is
 	 * written the position the hand reports, nothing else.
-	 * contract: surface.h "never fight the hand", struct surface_geometry holds_setpoint ("the
+	 * contract: device.h "never fight the hand", struct surface_geometry holds_setpoint ("the
 	 * motor holds its own set-point: echo the hand (C24)")
 	 * mutant: src/motor.c:114 `!s->online || touch_held(s, strip, now_us)` -> `!s->online || touch_held(s, strip, now_us + 1000000)`
 	 * input: hand
@@ -95,7 +95,7 @@ FUZZ_CHECK check_hand(unsigned strip, uint16_t raw)
 FUZZ_CHECK check_offline(void)
 {
 	/* A device that is offline is written nothing.
-	 * contract: surface.h surface_in_online ("device ready, board replayed"), SURFACE_EV_OFFLINE
+	 * contract: device.h surface_in_online ("device ready, board replayed"), SURFACE_EV_OFFLINE
 	 * ("session or port lost; device still present")
 	 * mutant: src/motor.c:114 `!s->online ||` -> ``
 	 * input: offline */
@@ -106,7 +106,7 @@ FUZZ_CHECK check_offline(void)
 FUZZ_CHECK check_range(unsigned strip, uint16_t raw)
 {
 	/* A write is within the fader's range, at a strip or the master.
-	 * contract: surface.h struct surface_geometry strips, has_master, fader_max
+	 * contract: device.h struct surface_geometry strips, has_master, fader_max
 	 * mutant: src/motor.c:73 `return s->g.fader_max;` -> `return s->g.fader_max + 1;`
 	 * input: report-edges */
 	if (strip >= W.nstrips || raw > W.g.fader_max)
@@ -142,7 +142,7 @@ FUZZ_CHECK check_event_position(const struct surface_event *ev)
 {
 	/* A fader report and a release say where the cap is, 0..1; a move is raw / fader_max, from the
 	 * raw do_fader reported, held to the range.
-	 * contract: surface.h SURFACE_EV_FADER_MOVED ("position 0..1"), SURFACE_EV_FADER_RELEASED
+	 * contract: device.h SURFACE_EV_FADER_MOVED ("position 0..1"), SURFACE_EV_FADER_RELEASED
 	 * ("position: where the hand left it")
 	 * mutant: src/surface.c:267 `if (raw > s->g.fader_max)` -> `if (raw > s->g.fader_max + 1)`
 	 * input: report-edges
@@ -157,7 +157,7 @@ FUZZ_CHECK check_release_position(const struct surface_event *ev)
 {
 	/* A release of a strip that had a fader report says where the hand left the cap: the last
 	 * raw the device reported, held to the range, over fader_max.
-	 * contract: surface.h SURFACE_EV_FADER_RELEASED ("position: where the hand left it")
+	 * contract: device.h SURFACE_EV_FADER_RELEASED ("position: where the hand left it")
 	 * mutant: src/surface.c:148 `return (double)st->last_raw / s->g.fader_max;` -> `return 1 - (double)st->last_raw / s->g.fader_max;`
 	 * input: release-position */
 	if (W.have_report[ev->strip] && ev->position != (double)W.last_raw[ev->strip] / W.g.fader_max)
@@ -200,7 +200,7 @@ FUZZ_CHECK check_touch(void)
 	for (unsigned k = 0; k < NS; k++)
 		bad |= W.obs.touched[k] != owe.touched[k] || W.obs.released[k] != owe.released[k];
 	/* The host hears each touch begin once and each release once, when it takes effect.
-	 * contract: surface.h SURFACE_EV_FADER_TOUCHED ("debounced"), SURFACE_C24_RELEASE_DEBOUNCE_MS
+	 * contract: device.h SURFACE_EV_FADER_TOUCHED ("debounced"), SURFACE_C24_RELEASE_DEBOUNCE_MS
 	 * ("a release becomes a release only if no touch-on follows within this window; a touch-on
 	 * inside it cancels it, and the host sees one continuous touch"), SURFACE_TOUCH_TIMEOUT_MS
 	 * mutant: src/surface.c:201 `if (was)` -> `if (0)`
@@ -214,7 +214,7 @@ FUZZ_CHECK check_touch(void)
 FUZZ_CHECK check_move(void)
 {
 	/* A fader report is one move, unless it is the motor reporting where it put the cap.
-	 * contract: surface.h SURFACE_EV_FADER_MOVED ("a hand, never a motor report"),
+	 * contract: device.h SURFACE_EV_FADER_MOVED ("a hand, never a motor report"),
 	 * struct surface_geometry reports_motor_moves
 	 * mutant: src/surface.c:274 `if (report)` -> `if (0 && report)`
 	 * input: report */
@@ -229,7 +229,7 @@ FUZZ_CHECK check_is_report(int got, unsigned strip, uint16_t raw, uint64_t now)
 		(diff < 0 ? -diff : diff) <= (int)W.g.motor_epsilon_q;
 	/* A frame is the motor's report where the device reports its motor, no hand holds the cap, a
 	 * write was seen and the frame is within the tolerance of it.
-	 * contract: surface.h surface_fader_is_report ("what surface_in_fader() would drop"),
+	 * contract: device.h surface_fader_is_report ("what surface_in_fader() would drop"),
 	 * struct surface_geometry motor_epsilon_q, reports_motor_moves
 	 * mutant: src/surface.c:259 `<= s->g.motor_epsilon_q` -> `< s->g.motor_epsilon_q`
 	 * input: report */
@@ -240,7 +240,7 @@ FUZZ_CHECK check_is_report(int got, unsigned strip, uint16_t raw, uint64_t now)
 FUZZ_CHECK check_strip_fader(int rc, int bad)
 {
 	/* A cap written outside the policy at a strip that is not there is refused.
-	 * contract: surface.h surface_strip_fader; SURFACE_E_ARG ("a strip off the geometry")
+	 * contract: device.h surface_strip_fader; SURFACE_E_ARG ("a strip off the geometry")
 	 * mutant: src/motor.c:315 `return SURFACE_E_ARG;` -> `return SURFACE_OK;`
 	 * input: refusal */
 	if (bad != (rc == SPEC_E_ARG))
@@ -250,7 +250,7 @@ FUZZ_CHECK check_strip_fader(int rc, int bad)
 FUZZ_CHECK check_tick(int rc)
 {
 	/* A tick succeeds.
-	 * contract: surface.h surface_tick
+	 * contract: device.h surface_tick
 	 * mutant: src/surface.c:569 `return SURFACE_OK;` -> `return SURFACE_E_ARG;`
 	 * input: clock */
 	if (rc != SPEC_OK)
@@ -260,7 +260,7 @@ FUZZ_CHECK check_tick(int rc)
 FUZZ_CHECK check_passthrough(int ok, unsigned want)
 {
 	/* A key, a V-Pot, a jog and a warning reach the host once, as they came.
-	 * contract: surface.h SURFACE_EV_KEY, SURFACE_EV_VPOT, SURFACE_EV_JOG, SURFACE_EV_WARNING
+	 * contract: device.h SURFACE_EV_KEY, SURFACE_EV_VPOT, SURFACE_EV_JOG, SURFACE_EV_WARNING
 	 * mutant: src/surface.c:304 `.key = key, .on = pressed ? 1 : 0` -> `.key = key, .on = pressed & 1`
 	 * input: passthrough
 	 * mutant: src/surface.c:315 `.target = surface_strip_target(s, strip)` -> `.target = 0`
@@ -274,7 +274,7 @@ FUZZ_CHECK check_passthrough(int ok, unsigned want)
 FUZZ_CHECK check_clock(uint64_t d, uint64_t now)
 {
 	/* The deadline is never in the past.
-	 * contract: surface.h surface_deadline ("the latest time at which tick must run again (now_us
+	 * contract: device.h surface_deadline ("the latest time at which tick must run again (now_us
 	 * when it has work now)")
 	 * mutant: src/surface.c:545 `return d < now_us ? now_us : d;` -> `return d < now_us ? now_us - 1 : d;`
 	 * input: clock-c24 */
@@ -286,7 +286,7 @@ FUZZ_CHECK check_idle(unsigned writes, unsigned events)
 {
 	/* A tick before the deadline does nothing: the deadline is the latest time one must run, and
 	 * until then no timer is due.
-	 * contract: surface.h surface_deadline, surface_tick
+	 * contract: device.h surface_deadline, surface_tick
 	 * mutant: src/motor.c:328 `f->flush_at > now_us` -> `f->flush_at > now_us + 1000000`
 	 * input: clock */
 	if (W.writes != writes || W.nevents != events)
@@ -296,7 +296,7 @@ FUZZ_CHECK check_idle(unsigned writes, unsigned events)
 FUZZ_CHECK check_due(uint64_t d, uint64_t now)
 {
 	/* A tick at the deadline leaves nothing due: the deadline moves past it, or nothing waits.
-	 * contract: surface.h surface_deadline ("or UINT64_MAX when nothing waits"), surface_tick
+	 * contract: device.h surface_deadline ("or UINT64_MAX when nothing waits"), surface_tick
 	 * mutant: src/surface.c:554 `st->release_at <= now_us` -> `st->release_at < now_us`
 	 * input: clock-c24 */
 	if (d != UINT64_MAX && d <= now)
@@ -308,7 +308,7 @@ FUZZ_CHECK check_quiet(uint64_t d)
 	/* A surface with nothing in flight waits for nothing: on the new surface, and after any
 	 * operation that leaves no hand on a cap, no release waiting out its debounce, and no
 	 * trailing flush that could be armed (no served value, paint or fader report yet).
-	 * contract: surface.h surface_deadline ("or UINT64_MAX when nothing waits")
+	 * contract: device.h surface_deadline ("or UINT64_MAX when nothing waits")
 	 * mutant: src/motor.c:343 `UINT64_MAX` -> `0`
 	 * input: clock
 	 * mutant: src/surface.c:542 `st->touch && s->g.touch_hold_ms` -> `(st->touch || st->touch_until > now_us) && s->g.touch_hold_ms`
@@ -317,7 +317,7 @@ FUZZ_CHECK check_quiet(uint64_t d)
 		abort();
 }
 
-/* ---- the bank, as surface.h describes it (fuzz_bank holds the same window) ---------------- */
+/* ---- the bank, as device.h describes it (fuzz_bank holds the same window) ---------------- */
 
 static size_t m_max(void)
 {
@@ -467,7 +467,7 @@ static void do_touch(struct fuzz_in *in)
 static void do_served(struct fuzz_in *in)
 {
 	surface_target t = pick_target(in);
-	double pos = spec_unit(fuzz_double(in));   /* contract: surface.h "A served value ..., 0..1" */
+	double pos = spec_unit(fuzz_double(in));   /* contract: device.h "A served value ..., 0..1" */
 	uint8_t form = fuzz_u8(in);
 	begin();
 	W.flushable = 1;

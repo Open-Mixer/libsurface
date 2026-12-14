@@ -11,7 +11,7 @@
  * longer than the table, or NULL with a length), step by a delta (any int, the extremes
  * included), show a target, jump to one, set the master.
  *
- * The harness keeps the window on its own, from surface.h's words (a window of `strips` targets
+ * The harness keeps the window on its own, from device.h's words (a window of `strips` targets
  * over the list; a step moves by its delta clamped to the list; show brings the bank-aligned page
  * of a target into view; jump puts the target on strip 0 and lets the window overhang the end of
  * the list). Properties, each an abort() in a check_ function:
@@ -26,7 +26,7 @@
  *     level of every strip paints at once); a call that moved nothing clears nothing: a step,
  *     show or jump that stayed, a refused list, a new master.
  */
-#include <surface/surface.h>
+#include <surface/device.h>
 
 #include "fuzz.h"
 
@@ -65,7 +65,7 @@ static const struct surface_backend_ops ops = {
 	.scribble = op_scribble, .counter = op_counter,
 };
 
-/* ---- the window as surface.h describes it ------------------------------------------------- */
+/* ---- the window as device.h describes it ------------------------------------------------- */
 
 static size_t m_max(void)
 {
@@ -116,7 +116,7 @@ static int m_move(long to)
 FUZZ_CHECK check_set(int rc, size_t n, int null_list)
 {
 	/* A NULL list with a length is refused.
-	 * contract: surface.h surface_bank_set; SURFACE_E_ARG ("a NULL pointer")
+	 * contract: device.h surface_bank_set; SURFACE_E_ARG ("a NULL pointer")
 	 * mutant: src/bank.c:54 `return SURFACE_E_ARG;` -> `return SURFACE_OK;`
 	 * input: set-refusal */
 	if (null_list && n > 0 ? rc != SPEC_E_ARG : 0)
@@ -125,7 +125,7 @@ FUZZ_CHECK check_set(int rc, size_t n, int null_list)
 		return;
 	size_t want = n < W.cap ? n : W.cap;
 	/* The count kept is the list's length, up to the table's size.
-	 * contract: surface.h surface_bank_set ("kept count"), struct surface_config max_targets
+	 * contract: device.h surface_bank_set ("kept count"), struct surface_config max_targets
 	 * ("motor states and bank list length; 0 = 256")
 	 * mutant: src/bank.c:55 `n > s->cap` -> `n > s->cap + 1`
 	 * input: set-long */
@@ -137,7 +137,7 @@ FUZZ_CHECK check_window(const struct surface *s, int moved, int expect_moved)
 {
 	/* The offset is the model's: a step moves by its delta, clamped to the list, whatever the
 	 * delta.
-	 * contract: surface.h surface_bank_step ("+-strips a bank, +-1 a channel")
+	 * contract: device.h surface_bank_step ("+-strips a bank, +-1 a channel")
 	 * mutant: src/bank.c:33 `at < 0 ? 0 : (size_t)at` -> `at < 0 ? 1 : (size_t)at`
 	 * input: steps
 	 * mutant: src/bank.c:23 `s->nlist > w ? s->nlist - w : 0` -> `s->nlist > w ? s->nlist - w + 1 : 0`
@@ -145,7 +145,7 @@ FUZZ_CHECK check_window(const struct surface *s, int moved, int expect_moved)
 	if (surface_bank_offset(s) != (int)W.offset)
 		abort();
 	/* A call says it moved exactly when the offset changed.
-	 * contract: surface.h "1 moved"
+	 * contract: device.h "1 moved"
 	 * mutant: src/bank.c:35 `if (s->offset == before)` -> `if (s->offset <= before)`
 	 * input: steps */
 	if (moved != expect_moved)
@@ -159,7 +159,7 @@ FUZZ_CHECK check_targets(const struct surface *s)
 		bad |= surface_strip_target(s, k) != m_target(k);
 	/* Each strip shows the list at offset + strip, 0 past its end; the master fader the master;
 	 * nothing a strip past those.
-	 * contract: surface.h surface_strip_target ("master included"), surface_master_set,
+	 * contract: device.h surface_strip_target ("master included"), surface_master_set,
 	 * struct surface_geometry has_master ("a dedicated master fader: strip index `strips`")
 	 * mutant: src/bank.c:113 `i < s->nlist ? s->list[i] : 0` -> `i <= s->nlist ? s->list[i] : 0`
 	 * input: steps
@@ -173,7 +173,7 @@ FUZZ_CHECK check_target_strip(const struct surface *s, surface_target t)
 {
 	/* A target's strip is the first that shows it, -1 for 0 and a target off the window; the
 	 * master fader is no bank strip.
-	 * contract: surface.h surface_target_strip ("bank strip, -1 off-window")
+	 * contract: device.h surface_target_strip ("bank strip, -1 off-window")
 	 * mutant: src/bank.c:122 `if (!s || !t)` -> `if (!s)`
 	 * input: repeats
 	 * mutant: src/bank.c:124 `for (unsigned k = 0; k < s->g.strips; k++)` -> `for (unsigned k = 0; k <= s->g.strips; k++)`
@@ -188,7 +188,7 @@ FUZZ_CHECK check_meters(unsigned calls, int cleared)
 	/* A move of the window, and a new list, clear the meter steps: the next level of every
 	 * strip and side is sent, however little it changed; a call that moved nothing clears
 	 * nothing, and the level that did not change is not sent again.
-	 * contract: surface.h "Every move clears the meter steps"; bank.c's header
+	 * contract: device.h "Every move clears the meter steps"; bank.c's header
 	 * mutant: src/bank.c:37 `meters_reset(s);` -> ``
 	 * input: meters
 	 * mutant: src/bank.c:61 `meters_reset(s);` -> ``

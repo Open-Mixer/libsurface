@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
 
-/* libsurface-diginet (surface/surface_diginet.h): the desk mux under one struct surface per
+/* libsurface-diginet (surface/diginet.h): the desk mux under one struct surface per
  * attached desk. libdiginet carries the wire and the session; libsurface owns the behaviour, the
  * Control|24 set-point echo included (holds_setpoint, libdiginet#29 section 5.3): every echo and
  * every drive reaches the desk through the fader op below, under one session queue key per
@@ -12,9 +12,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <surface/surface_diginet.h>
+#include <surface/diginet.h>
 
-#include <diginet/diginet_codec.h>
+#include <diginet/codec.h>
 
 struct desk {
 	struct surface_diginet *d;

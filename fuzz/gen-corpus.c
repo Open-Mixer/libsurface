@@ -15,7 +15,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include <surface/surface_diginet_keys.h>
+#include <surface/diginet_keys.h>
 
 struct buf {
 	uint8_t b[4096];

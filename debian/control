@@ -27,7 +27,7 @@ Architecture: any
 Multi-Arch: same
 Depends: libsurface0 (= ${binary:Version}), ${misc:Depends}
 Description: device behaviour of motorised control surfaces, development files
- The header and the pkg-config file libsurface, for building a control-surface
+ The header and the pkg-config file surface, for building a control-surface
  host or backend on libsurface.
  .
  Its documentation is on openmixer.org.
@@ -51,7 +51,7 @@ Architecture: any
 Multi-Arch: same
 Depends: libsurface-diginet0 (= ${binary:Version}), libsurface-dev (= ${binary:Version}), libdiginet-dev (>= 0.1.10~), ${misc:Depends}
 Description: Digidesign Control|24 under libsurface, development files
- The header and the pkg-config file libsurface-diginet, for building a host
+ The header and the pkg-config file surface-diginet, for building a host
  that drives a Control|24 through libsurface.
  .
  Its documentation is on openmixer.org.
@@ -74,7 +74,7 @@ Architecture: any
 Multi-Arch: same
 Depends: libsurface-mackie0 (= ${binary:Version}), libsurface-dev (= ${binary:Version}), libmackie-dev (>= 0.1.0~), ${misc:Depends}
 Description: MCU surface under libsurface, development files
- The header and the pkg-config file libsurface-mackie, for building a host that
+ The header and the pkg-config file surface-mackie, for building a host that
  drives an MCU surface through libsurface.
  .
  Its documentation is on openmixer.org.
