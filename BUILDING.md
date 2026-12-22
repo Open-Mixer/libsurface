@@ -34,7 +34,7 @@ fake host that answers the surface's moves the way a console does (echoing at on
 or refusing), and a virtual clock that runs the surface's timers in order:
 
 - `test_motor`: the motor policy, case by case as the X-Touch driver's suite proved it;
-- `test_audit`: the motor-law audit of 2026-09-25 and the fast-throw round trip;
+- `test_audit`: the motor-law audit and the fast-throw round trip;
 - `test_bank`: the bank window;
 - `test_meter`: meter ballistics, ring rendering, and the step law against
   `tests/golden/meter-steps.txt`, vectors generated once from the TypeScript law and fixed;
