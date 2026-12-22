@@ -8,7 +8,7 @@
 %bcond_without diginet
 %bcond_without mackie
 Name:           libsurface
-Version:        0.3.0
+Version:        0.3.1
 # The soname's major. rpm derives this package's provides and every consumer's requires from it.
 # It copies SURFACE_ABI of include/surface/device.h, and tests/conformance-packaging.sh (in make
 # test) refuses a copy that disagrees.
@@ -187,6 +187,10 @@ make CFLAGS="%{optflags}" %{mkflags} test
 %endif
 
 %changelog
+* Tue Dec 22 2026 Pau Aliagas <linuxnow@gmail.com> - 0.3.1-1
+- A contract ratchet gate: every function a change touches states its PRE
+  and POST and checks both.
+
 * Mon Dec 14 2026 Pau Aliagas <linuxnow@gmail.com> - 0.3.0-1
 - The naming standard: the headers say what they hold, <surface/device.h>,
   <surface/diginet.h>, <surface/diginet_keys.h>, <surface/mackie.h>.
