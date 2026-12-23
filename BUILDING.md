@@ -1,7 +1,13 @@
 # Building libsurface
 
 A hand-kept Makefile, no build system to configure. You need a C11 compiler and `make`.
-Nothing else: no library outside libc and libm.
+No library outside libc and libm. `make test` also needs a checkout of the shared CI repository, named by
+`OPENMIXER_DOTGITHUB`:
+
+```
+git clone -b openmixer-v1 https://github.com/Open-Mixer/.github ../dotgithub
+export OPENMIXER_DOTGITHUB=$PWD/../dotgithub
+```
 
 ```
 make                          # libsurface.a

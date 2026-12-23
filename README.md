@@ -6,19 +6,14 @@ It speaks no wire, owns no socket, thread or clock, and knows no channel or verb
 
 ## Install
 
-Fedora 44:
+Fedora 45 (x86_64, aarch64):
 
 ```
 sudo dnf install https://www.openmixer.org/rpm/openmixer-release.noarch.rpm
 sudo dnf install libsurface-devel libsurface-mackie-devel libsurface-diginet-devel
 ```
 
-Debian trixie (also Raspberry Pi OS):
-
-```
-curl -fsSLO https://www.openmixer.org/deb/openmixer-release.deb && sudo apt install ./openmixer-release.deb
-sudo apt install libsurface-dev libsurface-mackie-dev libsurface-diginet-dev
-```
+There is no Debian package. On Debian, build it from the source: [BUILDING.md](BUILDING.md).
 
 Install only the modules for the surfaces you drive.
 
@@ -37,7 +32,7 @@ surface_tick(s, surface_deadline(s, now_us));   /* the timers, on the caller's c
 cc app.c $(pkg-config --cflags --libs surface-mackie)
 ```
 
-`surface-c24` drives the first Control|24 that announces (`man surface-c24`).
+`surface-c24`, from the package of that name (`sudo dnf install surface-c24`), drives the first Control|24 that announces (`man surface-c24`).
 
 ## Documentation
 
