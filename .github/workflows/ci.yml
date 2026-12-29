@@ -4,8 +4,8 @@ name: ci
 on:
   workflow_dispatch:
 env:
-  # the branch the modules' siblings (libdiginet, libmackie) are built from: their layer is released and merged, so main
-  SIBLING_BRANCH: main
+  # the branch the modules' siblings (libdiginet, libmackie) are built from: main for a run on main, devel for every other
+  SIBLING_BRANCH: ${{ github.ref == 'refs/heads/main' && 'main' || 'devel' }}
 concurrency:
   # Every dispatch has a group of its own (the run id) and is never cancelled.
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
@@ -90,8 +90,8 @@ jobs:
             sh -c 'cc consumer.c $(pkg-config --static --cflags --libs surface) -o consumer'
           ./consumer
 
-  # The DigiNet module (libsurface-diginet, surface-c24) against libdiginet's main: the desk mux is
-  # in no libdiginet release yet. The core above builds and tests without it.
+  # The DigiNet module (libsurface-diginet, surface-c24) against libdiginet's SIBLING_BRANCH.
+  # The core above builds and tests without it.
   diginet:
     needs: checks
     if: needs.checks.outputs.count != '0'
@@ -120,7 +120,7 @@ jobs:
           repository: Open-Mixer/.github
           ref: openmixer-v1
           path: dotgithub
-      - name: libdiginet, built from its main
+      - name: libdiginet, built from SIBLING_BRANCH
         run: |
           git clone --depth 1 --branch "$SIBLING_BRANCH" https://github.com/Open-Mixer/libdiginet.git ../libdiginet
           make -C ../libdiginet libdiginet.a libdiginet-transport.a libdiginet-emu.a tools/diginet-packet-helper
@@ -133,8 +133,7 @@ jobs:
 
   # test_c24_tool needs a user and network namespace, which the containers above do not allow, so
   # it reports SKIP there. This job is where it runs: on the bare runner, once Ubuntu's AppArmor
-  # limit is lifted, and a skip fails the job. SIBLING_BRANCH, when the workflow sets one, names the
-  # libdiginet branch this run lands with.
+  # limit is lifted, and a skip fails the job.
   diginet-host:
     name: DigiNet module on the runner (test_c24_tool in a namespace)
     runs-on: ubuntu-latest
@@ -145,7 +144,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: libdiginet
         run: |
-          git clone --depth 1 --branch "${SIBLING_BRANCH:-main}" https://github.com/Open-Mixer/libdiginet.git ../libdiginet
+          git clone --depth 1 --branch "$SIBLING_BRANCH" https://github.com/Open-Mixer/libdiginet.git ../libdiginet
           make -C ../libdiginet libdiginet.a libdiginet-transport.a libdiginet-emu.a tools/diginet-packet-helper
       - name: The module's tests
         run: make DIGINET_SRC=../libdiginet DIGINET=yes test-diginet 2>&1 | tee test.log; test "${PIPESTATUS[0]}" -eq 0
@@ -153,7 +152,7 @@ jobs:
       - name: The end-to-end test ran
         run: "grep -q '^PASS: tests/diginet/test_c24_tool$' test.log"
 
-  # The Mackie module (libsurface-mackie) against libmackie's main.
+  # The Mackie module (libsurface-mackie) against libmackie's SIBLING_BRANCH.
   mackie:
     needs: checks
     if: needs.checks.outputs.count != '0'
@@ -182,7 +181,7 @@ jobs:
           repository: Open-Mixer/.github
           ref: openmixer-v1
           path: dotgithub
-      - name: libmackie, built from its main
+      - name: libmackie, built from SIBLING_BRANCH
         run: |
           git clone --depth 1 --branch "$SIBLING_BRANCH" https://github.com/Open-Mixer/libmackie.git ../libmackie
           make -C ../libmackie libmackie.a
