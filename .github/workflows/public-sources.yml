@@ -65,8 +65,8 @@ jobs:
       - name: make contract-ratchet
         run: |
           set -euo pipefail
-          # omx-contract brings node, typescript and python3, which its ratchet reads the languages with
-          dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False omx-contract
+          # the ratchet reads the languages with node, python3 and typescript; the public omx-contract does not bring typescript
+          dnf install -y --setopt=tsflags=nodocs --setopt=install_weak_deps=False omx-contract typescript
           git fetch --no-tags origin "${{ github.base_ref }}"
           make contract-ratchet CONTRACT_BASE="origin/${{ github.base_ref }}"
 
