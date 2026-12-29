@@ -191,3 +191,47 @@ jobs:
         run: make MACKIE_SRC=../libmackie MACKIE=yes test OPENMIXER_DOTGITHUB="$PWD/dotgithub"
       - name: Shared libraries
         run: make MACKIE_SRC=../libmackie MACKIE=yes shared
+
+  # Both modules built and tested the way packaging/libsurface.spec does: against the development packages of
+  # libdiginet and libmackie that the channel of this line serves (devel for a run off main, the stable one on
+  # main), found through pkg-config, no source tree. This is the combination that is released; the jobs above see a
+  # fault in a sibling before its release. The packages this job installs are what the version floors are read from.
+  packages:
+    needs: checks
+    if: needs.checks.outputs.count != '0'
+    name: Modules against the channel's packages (${{ matrix.cell.image }})
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.OMX_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cell: ${{ fromJSON(needs.checks.outputs.cells) }}
+    container: ${{ matrix.cell.image }}
+    steps:
+      - name: Toolchain
+        run: |
+          if command -v dnf >/dev/null; then
+            dnf -y install gcc make git pkgconf-pkg-config diffutils python3-pyyaml
+          else
+            apt-get update && apt-get -y install --no-install-recommends gcc libc6-dev make git pkg-config ca-certificates python3-yaml
+          fi
+      - uses: actions/checkout@v4
+      - name: Trust the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Add the OpenMixer repository
+        uses: Open-Mixer/.github/.github/actions/add-openmixer@openmixer-v1
+        with:
+          # the line of SIBLING_BRANCH: any value reads the devel channel, empty the stable one
+          devel-channel: ${{ env.SIBLING_BRANCH == 'main' && '' || 'devel' }}
+      - name: The development packages of libdiginet and libmackie
+        run: |
+          if command -v dnf >/dev/null; then
+            dnf -y install libdiginet-devel libmackie-devel
+          else
+            apt-get -y install --no-install-recommends libdiginet-dev libmackie-dev
+          fi
+          pkg-config --modversion diginet-transport diginet-emu mackie
+      - name: Build, both modules required, through pkg-config
+        run: make DIGINET=yes MACKIE=yes SURFACE_C24_HELPER= shared
+      - name: Tests, both modules included
+        run: make DIGINET=yes MACKIE=yes SURFACE_C24_HELPER= test
