@@ -218,6 +218,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: The shared checks, whose version-sites check tests/conformance-packaging.sh reads
+        uses: actions/checkout@v4
+        with:
+          repository: Open-Mixer/.github
+          ref: openmixer-v1
+          path: dotgithub
       - name: Add the OpenMixer repository
         uses: Open-Mixer/.github/.github/actions/add-openmixer@openmixer-v1
         with:
@@ -234,4 +240,4 @@ jobs:
       - name: Build, both modules required, through pkg-config
         run: make DIGINET=yes MACKIE=yes SURFACE_C24_HELPER= shared
       - name: Tests, both modules included
-        run: make DIGINET=yes MACKIE=yes SURFACE_C24_HELPER= test
+        run: make DIGINET=yes MACKIE=yes SURFACE_C24_HELPER= test OPENMIXER_DOTGITHUB="$PWD/dotgithub"
