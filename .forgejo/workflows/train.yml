@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Pau Aliagas <linuxnow@gmail.com>
+# The SECOND Forgejo workflow of every Open-Mixer-dev repository, byte for byte, beside ci.yml: the FULL tier, once per
+# merge train and nightly, never per pull request. It runs on a push to a `train/*` branch (the train ref the operations
+# repository's train-ref.sh pushes at the base's head after merges) and on the nightly schedule, under its own status
+# `forgejo-train / full`, which no protection requires. A red run is read by the operations repository's train-red-post.sh,
+# which posts ONE blocker on the bus; nothing here retries it. A pull request or a lane branch matches neither trigger, and
+# forgejo-train.sh refuses to run the full tier on any other ref or event.
+name: forgejo-train
+on:
+  push:
+    branches: ['train/**']
+  schedule:
+    - cron: '23 1 * * *'
+jobs:
+  full:
+    runs-on: omx-host
+    timeout-minutes: 360
+    steps:
+      - name: full tier of this commit
+        env:
+          OPS_REPO: ${{ vars.OMX_OPS_REPO }}
+          OPS_REF: ${{ vars.OMX_OPS_REF || 'main' }}
+          OMX_REPO_META: ${{ vars.OMX_REPO_META }}
+          OPS_READ: ${{ secrets.OMX_OPS_READ }}  # a READ token of the private operations repository: another repository's job token cannot read it
+          OMX_JOB_TOKEN: ${{ github.token }}  # the job's own: git's credential helper and the operations scripts read it here
+          SERVER: ${{ github.server_url }}  # the forge this job runs on, never a host written here
+        run: |
+          # the same clone as ci.yml's: the job's own token reads every repository of the forge, the pushed branch by name at the commit
+          # a token stands in the environment alone, never in an address or an option: git hands both to its helper processes as
+          # arguments, which every user of the host reads with ps while git waits
+          forge=${SERVER%/}; git config --global "credential.$forge.helper" '!f() { echo username=x; echo "password=$OMX_JOB_TOKEN"; }; f'
+          git clone -q "$forge/${{ github.repository }}.git" "$GITHUB_WORKSPACE" && git -C "$GITHUB_WORKSPACE" checkout -q -B "${{ github.ref_name }}" "${{ github.sha }}" || exit 2
+          [ -n "$OPS_REPO" ] || { echo "forgejo-train: the organisation variable OMX_OPS_REPO is not set" >&2; exit 2; }
+          OMX_JOB_TOKEN=${OPS_READ:-$OMX_JOB_TOKEN} git clone -q --depth 1 -b "$OPS_REF" "$forge/$OPS_REPO.git" "$RUNNER_TEMP/ops"
+          bash "$RUNNER_TEMP/ops/ops/tools/forgejo-train.sh" "${{ github.repository }}"
