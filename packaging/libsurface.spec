@@ -8,7 +8,7 @@
 %bcond_without diginet
 %bcond_without mackie
 Name:           libsurface
-Version:        0.3.2
+Version:        0.3.3
 # The soname's major. rpm derives this package's provides and every consumer's requires from it.
 # It copies SURFACE_ABI of include/surface/device.h, and tests/conformance-packaging.sh (in make
 # test) refuses a copy that disagrees.
@@ -133,7 +133,7 @@ make DESTDIR=%{buildroot} PREFIX=%{_prefix} LIBDIR=%{_libdir} INCDIR=%{_included
     BINDIR=%{_bindir} MANDIR=%{_mandir} %{mkflags} install-shared
 
 %check
-make CFLAGS="%{optflags}" %{mkflags} test
+make CFLAGS="%{optflags}" %{mkflags} OPENMIXER_DOTGITHUB=none test
 
 %files
 %license LICENSE
@@ -187,6 +187,11 @@ make CFLAGS="%{optflags}" %{mkflags} test
 %endif
 
 %changelog
+* Tue Dec 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.3.3-1
+- The package build runs the packaging check without the shared rules'
+  checkout, which it does not have, and says so; the check of the version
+  sites stays in CI.
+
 * Tue Dec 29 2026 Pau Aliagas <linuxnow@gmail.com> - 0.3.2-1
 - The check installs the development packages of libdiginet and libmackie
   from the channel and builds and tests both modules through pkg-config, as

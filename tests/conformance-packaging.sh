@@ -12,6 +12,9 @@
 #          depends on that package by that name;
 #   ARM 4  the same for SURFACE_MACKIE_ABI of mackie.h (the Mackie module), the spec's
 #          %global mabi and the libsurface-mackieN package.
+# OPENMIXER_DOTGITHUB=none is what the spec's %check and debian/rules say: a package build has no checkout of the
+# shared rules, so ARM 1 is not judged there and says so. Unset, or a directory that is not there, stays an offence.
+#
 # It reads files, not git, so it also runs from a release tarball. Planted copies, one with the spec at
 # another version and one with the module's package at another soname, run first and must be
 # refused, so the check cannot pass vacuously.
@@ -35,7 +38,9 @@ check() {
 	spec_dabi=$(sed -n 's/^%global dabi  *//p' "$spec")
 	deb_dabi=$(sed -n 's/^Package: libsurface-diginet\([0-9][0-9]*\)$/\1/p' "$t/debian/control")
 
-	if [ -d "${OPENMIXER_DOTGITHUB:-}" ]; then   # version-sites.txt: the list devel-bump.py raises, read by the shared action's script
+	if [ "${OPENMIXER_DOTGITHUB:-}" = none ]; then
+		echo "  ARM 1: not judged: a package build has no checkout of Open-Mixer/.github; CI judged the version sites"
+	elif [ -d "${OPENMIXER_DOTGITHUB:-}" ]; then   # version-sites.txt: the list devel-bump.py raises, read by the shared action's script
 		vs=$(sh "$OPENMIXER_DOTGITHUB/.github/actions/version-sites/check.sh" "$t" 2>&1) || { echo "  ARM 1: $vs"; bad=1; }
 	else
 		echo "  ARM 1: OPENMIXER_DOTGITHUB (a checkout of Open-Mixer/.github at openmixer-v1) is not set: the version sites cannot be read"; bad=1
@@ -81,7 +86,7 @@ plant() { # dir [sed-expression file]
 tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 plant "$tmp/bad" 's/^Version: .*/Version: 9.9.9/' packaging/libsurface.spec
-if check "$tmp/bad" >/dev/null; then
+if [ "${OPENMIXER_DOTGITHUB:-}" != none ] && check "$tmp/bad" >/dev/null; then
 	echo "NOT A RESULT: a tree with the spec at 9.9.9 was not refused"
 	exit 2
 fi

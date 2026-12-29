@@ -23,7 +23,7 @@ override_dh_auto_install:
 	  DESTDIR=$(CURDIR)/debian/tmp PREFIX=/usr LIBDIR=/usr/lib/$(MULTIARCH)
 
 override_dh_auto_test:
-	$(MAKE) CFLAGS="$(CFLAGS) $(CPPFLAGS)" $(MKFLAGS) test
+	$(MAKE) CFLAGS="$(CFLAGS) $(CPPFLAGS)" $(MKFLAGS) OPENMIXER_DOTGITHUB=none test
 
 override_dh_auto_clean:
 	$(MAKE) clean
